@@ -40,8 +40,10 @@ const DECOR = {
 
 const decorColor = d => /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : DECOR[d.kind].c;
 
+const MIN_SIZE = 0.4, MAX_SIZE = 1.4; // how far one decoration can be shrunk or enlarged
 function decorSize(d, k) {
   const t = DECOR[d.kind];
+  k *= d.size || 1;
   if (!t.frame) return [Math.round(t.w * k), Math.round(t.h * k)];
   const h = 100, ratio = d.image && d.ratio ? d.ratio : 0.75;
   return [Math.round(Math.max(54, Math.min(128, h * ratio)) * k), Math.round(h * k)];
@@ -51,7 +53,8 @@ function decorSize(d, k) {
 function decorArt(d, k) {
   const t = DECOR[d.kind], [w, h] = decorSize(d, k);
   if (t.frame) {
-    return el("span.frame-art" + (t.oval ? ".oval" : ""), { style: `width:${w}px;height:${h}px;--c:${decorColor(d)}` },
+    const border = Math.max(2, Math.round(6 * k * (d.size || 1)));
+    return el("span.frame-art" + (t.oval ? ".oval" : ""), { style: `width:${w}px;height:${h}px;--c:${decorColor(d)};border-width:${border}px` },
       d.image ? el("img", { src: imageUrl(d.image), alt: "", draggable: false }) : el("span", null, "Photo"));
   }
   const span = el("span.art-svg", { style: `width:${w}px;height:${h}px` });
