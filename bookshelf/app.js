@@ -201,40 +201,84 @@ function render() {
   main.style.width = width + 38 + "px";
   main.replaceChildren();
   const spines = view === "spines";
-  const rows = [[]];
-  let used = 0;
   const per = scale() > 1 ? 2 : 3;
   main.style.setProperty("--ch", Math.floor((width - (per - 1) * 12) / per * 1.5) + "px");
   /* decorations appear among the spines only, and not while searching or filtering */
-  const items = spines && !App.narrowed ? withDecor(books, lib.decor || []) : books.map(b => ({ b }));
-  for (const item of items) {
-    const w = !spines ? 0 : item.d ? decorSize(item.d, scale())[0] + 8 : spineSize(item.b)[0] + 2;
-    const row = rows[rows.length - 1];
-    if (row.length && (spines ? used + w > width : row.length >= per)) { rows.push([]); used = 0; }
-    rows[rows.length - 1].push(item);
-    used += w;
+  const decor = spines && !App.narrowed ? (lib.decor || []).filter(d => DECOR[d.kind]) : [];
+  if (decor.length && pinToShelves(lib.books, decor, s.sort)) App.needsSave = true;
+  let rows;
+  if (spines) rows = layoutShelves(books, decor, width);
+  else {
+    rows = [];
+    for (let i = 0; i < books.length; i += per) rows.push(books.slice(i, i + per).map(b => ({ b })));
   }
-  if (!items.length) main.append(el("p.empty", null, lib.books.length ? "No book matches that." : "No books on the shelf yet."));
+  if (!books.length && !decor.length) main.append(el("p.empty", null, lib.books.length ? "No book matches that." : "No books on the shelf yet."));
+  if (App.arranging && rows.length && rows[rows.length - 1].length) rows.push([]); // somewhere new to drag to
   while (rows.length < 3) rows.push([]);
   for (const row of rows)
     main.append(el("section.shelf", null, el("div.row", { style: spines ? "" : `grid-template-columns:repeat(${per},1fr)` },
-      row.map(item => item.d ? decorNode(item.d) : (spines ? spineNode : coverNode)(item.b))), el("div.plank")));
+      row.map(item => item.d ? decorNode(item.d, item.fit) : (spines ? spineNode : coverNode)(item.b))), el("div.plank")));
   fitSpines(main);
 }
 
-/* each decoration stands after its book; if that book is gone or hidden, after the nearest one remembered */
-function withDecor(books, decor) {
-  const here = new Set(books.map(b => b.id)), after = new Map();
-  for (const d of decor) {
-    if (!DECOR[d.kind]) continue;
-    const anchor = [d.after, ...(d.fallback || [])].find(id => here.has(id)) || "";
-    after.set(anchor, [...(after.get(anchor) || []), { d }]);
+/* A decoration belongs to a shelf (d.shelf, counted from 0) and stands after d.at of that shelf's books
+   (999 = at the right-hand end). Books flow along the shelves around it. Decorations never change shelf by
+   themselves: if space is short they shrink a little to keep books beside them, then books move on, and only
+   decorations that cannot fit on one shelf together shrink further. */
+const AT_END = 999, SQUEEZE = 0.75; // how far a decoration shrinks before a book is moved to the next shelf
+function layoutShelves(books, decor, width) {
+  const k = scale(), rows = [];
+  const lastShelf = decor.reduce((n, d) => Math.max(n, d.shelf), -1);
+  let next = 0;
+  for (let shelf = 0; next < books.length || shelf <= lastShelf; shelf++) {
+    const here = decor.filter(d => d.shelf === shelf).sort((a, b) => a.at - b.at);
+    const need = here.reduce((n, d) => n + decorSize(d, k)[0], 0), margins = 8 * here.length;
+    const reserve = here.length ? Math.min(width, need * SQUEEZE + margins) : 0;
+    const mine = [];
+    let used = 0;
+    while (next < books.length) {
+      const w = spineSize(books[next], k)[0] + 2;
+      if (used + w > width - reserve && (mine.length || here.length)) break;
+      mine.push(books[next++]);
+      used += w;
+    }
+    const fit = need ? Math.max(0.15, Math.min(1, (width - used - margins - here.length) / need)) : 1;
+    const row = [];
+    for (let i = 0; i <= mine.length; i++) {
+      for (const d of here) if (Math.min(d.at, mine.length) === i) row.push({ d, fit });
+      if (i < mine.length) row.push({ b: mine[i] });
+    }
+    rows.push(row);
   }
-  return [...(after.get("") || []), ...books.flatMap(b => [{ b }, ...(after.get(b.id) || [])])];
+  return rows;
 }
 
-function decorNode(d) {
-  const node = el("div.decor", { title: DECOR[d.kind].name }, decorArt(d, scale()));
+/* Decorations saved before shelves existed stood after a particular book. Give each the shelf and place it had
+   then (using the shelf's normal sort order). Returns true if anything changed. */
+function pinToShelves(books, decor, sort) {
+  const loose = new Set(decor.filter(d => !Number.isInteger(d.shelf)));
+  if (!loose.size) return false;
+  const ordered = books.slice().sort(SORT[sort] || SORT.recent), here = new Set(ordered.map(b => b.id)), after = new Map();
+  for (const d of loose) {
+    const anchor = [d.after, ...(d.fallback || [])].find(id => here.has(id)) || "";
+    after.set(anchor, [...(after.get(anchor) || []), d]);
+  }
+  const items = [...(after.get("") || []), ...ordered.flatMap(b => [b, ...(after.get(b.id) || [])])];
+  let shelf = 0, used = 0, count = 0, waiting = [];
+  const close = () => { for (const [d, n] of waiting) d.at = n >= count ? AT_END : n; waiting = []; };
+  for (const item of items) {
+    const isDecor = loose.has(item);
+    const w = isDecor ? decorSize(item, scale())[0] + 8 : spineSize(item, scale())[0] + 2;
+    if (used && used + w > SHELF) { close(); shelf++; used = 0; count = 0; }
+    used += w;
+    if (isDecor) { item.shelf = shelf; waiting.push([item, count]); } else count++;
+  }
+  close();
+  return true;
+}
+
+function decorNode(d, fit = 1) {
+  const node = el("div.decor", { title: DECOR[d.kind].name }, decorArt(d, scale() * fit));
   node.dataset.decor = d.id;
   if (App.arranging && App.selected === d.id) node.classList.add("selected");
   return node;
