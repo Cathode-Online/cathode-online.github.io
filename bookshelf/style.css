@@ -71,17 +71,20 @@ body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weigh
 .book.drawn:has(.art),.book.photo{--lip:0px} /* a picture runs right up to the pages */
 .book.drawn,.book.photo{overflow:visible}
 .book.drawn::before,.book.photo::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(5px * var(--k,1));pointer-events:none;background:var(--pagetop);background-size:100% calc(5px * var(--k,1));background-position:bottom}
-.book.drawn .bookmark,.book.photo .bookmark{position:absolute;left:0;right:0;bottom:100%;height:calc(28px * var(--k,1));z-index:1;pointer-events:none}
-.book.drawn .bookmark::before,.book.photo .bookmark::before{content:"";position:absolute;left:calc(var(--bx) - 1.2px * var(--k,1));bottom:calc(1.5px * var(--k,1));width:calc(2.4px * var(--k,1));height:calc(13px * var(--k,1));border-radius:1px 1px 0 0;background:linear-gradient(90deg,#ee7f70,#b52d22 50%,#6d1710)}
+.book.drawn .bookmark,.book.photo .bookmark,.book.cover .bookmark{position:absolute;left:0;right:0;bottom:100%;height:calc(28px * var(--k,1));z-index:1;pointer-events:none}
+.book.drawn .bookmark::before,.book.photo .bookmark::before,.book.cover .bookmark::before{content:"";position:absolute;left:calc(var(--bx) - 1.2px * var(--k,1));bottom:calc(1.5px * var(--k,1));width:calc(2.4px * var(--k,1));height:calc(13px * var(--k,1));border-radius:1px 1px 0 0;background:linear-gradient(90deg,#ee7f70,#b52d22 50%,#6d1710)}
 .book.drawn .bookmark::after,.book.photo .bookmark::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:1;height:calc(2.5px * var(--k,1));
   background:radial-gradient(calc(5px * var(--k,1)) calc(2px * var(--k,1)) at var(--bx) 50%,rgba(0,0,0,.5),transparent),var(--pagetop);
   background-size:100% calc(5px * var(--k,1));background-position:bottom}
-.book.drawn .bookmark i,.book.photo .bookmark i{position:absolute;z-index:2;left:calc(var(--bx) - 3.75px * var(--k,1));bottom:calc(-27.5px * var(--k,1));width:calc(17.5px * var(--k,1));height:calc(45px * var(--k,1));filter:drop-shadow(0 1px .8px rgba(0,0,0,.55));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 36'%3E%3Cpath d='M3 2.4C5 -.2 9.5 1.4 9.5 8V16' fill='none' stroke='%236b5220' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M3 2.4C5 -.2 9.5 1.4 9.5 8V16' fill='none' stroke='%23e3bd5f' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M7.4 21.4L5.2 33.2Q9.5 36.4 13.8 33.2L11.6 21.4Z' fill='%23c9362a' stroke='%234e0f0a' stroke-width='.5' stroke-linejoin='round'/%3E%3Cpath d='M8.4 22L7 33.8M9.5 22V34.6M10.6 22L12 33.8' stroke='%237d1c14' stroke-width='.5'/%3E%3Cpath d='M8.8 22.5L7.9 33.5' stroke='%23f08a7c' stroke-width='.45'/%3E%3Ccircle cx='9.5' cy='17.8' r='2.6' fill='%23c9362a' stroke='%234e0f0a' stroke-width='.5'/%3E%3Ccircle cx='8.7' cy='16.9' r='.8' fill='%23f08a7c'/%3E%3Crect x='7.1' y='19.9' width='4.8' height='1.9' rx='.7' fill='%23e8c35a' stroke='%236b5220' stroke-width='.35'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
-/* cover view: unchanged */
-.book.cover .bookmark{position:absolute;bottom:calc(100% - 1px);left:50%;width:calc(26px * var(--k,1));height:calc(40px * var(--k,1));margin-left:calc(-11px * var(--k,1));pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 40'><linearGradient id='l'><stop stop-color='%238e2a22'/><stop offset='.45' stop-color='%23c44d3d'/><stop offset='1' stop-color='%237c211b'/></linearGradient><linearGradient id='s' x2='0' y2='1'><stop offset='.6' stop-opacity='0'/><stop offset='1' stop-opacity='.7'/></linearGradient><g transform='rotate(-4 10 40)'><path d='M4 42V8q0-5 5-5h4q5 0 5 5v34z' fill='url(%23l)'/><path d='M5.8 42V9q0-3.5 3.7-3.5h3q3.7 0 3.7 3.5v33' fill='none' stroke='%23e8c675' stroke-width='.7' stroke-dasharray='1.6 1.1'/><circle cx='11' cy='10' r='1.7' fill='%232b1a14' stroke='%23e8c675' stroke-width='.9'/><path d='M11 18l2.6 4-2.6 4-2.6-4z' fill='%23e8c675'/><path d='M11 20.2l1.2 1.8-1.2 1.8-1.2-1.8z' fill='%238e2a22'/><path d='M4 42V8q0-5 5-5h4q5 0 5 5v34z' fill='url(%23s)'/></g><path d='M9 10C10 1 22 1 21.5 17' fill='none' stroke='%23d9ad5f' stroke-width='1'/><path d='M20 18h3l1.6 12q-3.1 1.8-6.2 0z' fill='%23e8c675'/><path d='M20.7 20l-.8 10M21.5 20v11M22.3 20l.8 10' stroke='%23a67c30' stroke-width='.45'/><circle cx='21.5' cy='18' r='2' fill='%23c9a04e'/></svg>") no-repeat center bottom/contain;filter:drop-shadow(1px 1px 1.5px #0007)}
-.book.cover .bookmark{left:auto;right:14%;width:24px;height:37px;margin:0}
-.book.cover .bookmark i{display:none}
-.covers .row:has(.bookmark){padding-top:calc(26px * var(--k,1))}
+.book.drawn .bookmark i,.book.photo .bookmark i,.book.cover .bookmark i{position:absolute;z-index:2;left:calc(var(--bx) - 3.75px * var(--k,1));bottom:calc(-27.5px * var(--k,1));width:calc(17.5px * var(--k,1));height:calc(45px * var(--k,1));filter:drop-shadow(0 1px .8px rgba(0,0,0,.55));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 36'%3E%3Cpath d='M3 2.4C5 -.2 9.5 1.4 9.5 8V16' fill='none' stroke='%236b5220' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M3 2.4C5 -.2 9.5 1.4 9.5 8V16' fill='none' stroke='%23e3bd5f' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M7.4 21.4L5.2 33.2Q9.5 36.4 13.8 33.2L11.6 21.4Z' fill='%23c9362a' stroke='%234e0f0a' stroke-width='.5' stroke-linejoin='round'/%3E%3Cpath d='M8.4 22L7 33.8M9.5 22V34.6M10.6 22L12 33.8' stroke='%237d1c14' stroke-width='.5'/%3E%3Cpath d='M8.8 22.5L7.9 33.5' stroke='%23f08a7c' stroke-width='.45'/%3E%3Ccircle cx='9.5' cy='17.8' r='2.6' fill='%23c9362a' stroke='%234e0f0a' stroke-width='.5'/%3E%3Ccircle cx='8.7' cy='16.9' r='.8' fill='%23f08a7c'/%3E%3Crect x='7.1' y='19.9' width='4.8' height='1.9' rx='.7' fill='%23e8c35a' stroke='%236b5220' stroke-width='.35'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+/* cover view: a wide, flat marker in the pages on top of the book, by its spine (a cover's left edge), in the same
+   red as the spine view's and with the same cord and tassel, threaded through a gold eyelet */
+.book.cover{--bx:13%}
+.book.cover .bookmark{bottom:calc(100% + var(--d,0px) / 2);left:calc(var(--d,0px) / 2)}
+.book.cover .bookmark::before{bottom:0;left:calc(var(--bx) - 6.5px * var(--k,1));width:calc(13px * var(--k,1));height:calc(18px * var(--k,1));box-sizing:border-box;border:.6px solid #4e0f0a;border-bottom:0;border-radius:calc(4px * var(--k,1)) calc(4px * var(--k,1)) 0 0;filter:drop-shadow(0 1px .8px rgba(0,0,0,.55));
+  background:radial-gradient(circle at 50% calc(3px * var(--k,1)),#33100b 0 calc(.9px * var(--k,1)),#e8c35a calc(1.1px * var(--k,1)) calc(1.9px * var(--k,1)),transparent calc(2.1px * var(--k,1))),linear-gradient(90deg,#ee7f70,#c9362a 25%,#b52d22 65%,#6d1710)}
+.covers .row{padding-top:calc(14px * var(--k,1))}
+.covers .row:has(.bookmark){padding-top:calc(28px * var(--k,1))}
 
 .photo img{border-radius:inherit}
 .reading-dates{border-left:3px solid #d8c6a4;padding-left:10px;margin-bottom:10px}
@@ -155,7 +158,20 @@ label select{width:100%}
 /* covers view: each button is exactly as big as its picture */
 .covers .cover{width:auto;max-width:100%;justify-self:center;aspect-ratio:auto;display:block}
 .covers .cover img{display:block;height:var(--ch);width:auto;min-width:40px;max-width:100%}
-.covers .cover .nocover{width:calc(var(--ch) * 2 / 3);height:var(--ch)}
+.covers .cover .nocover{width:var(--cw);height:var(--ch)}
+/* Covers as solid books, seen from a little above and to the right: the front, a hinge by the spine, and the pages
+   between the boards along the top and the right-hand side. --d is the thickness, from the page count. */
+.covers .cover{--board:color-mix(in srgb,var(--c,#3b302a) 72%,#000);margin-right:var(--d);max-width:calc(100% - var(--d));filter:drop-shadow(2px 2px 3px #000a)}
+.covers .cover img{filter:none}
+.covers .cover .nocover{border-radius:0}
+.covers .cover::before,.covers .cover::after{content:"";position:absolute;pointer-events:none}
+.covers .cover::before{left:0;bottom:100%;width:100%;height:var(--d);transform-origin:bottom left;transform:skewX(-45deg);
+  background:linear-gradient(var(--board) 0 1.5px,transparent 0),linear-gradient(90deg,var(--board) 0 1.5px,transparent 0),
+    repeating-linear-gradient(0deg,rgba(90,70,40,.2) 0 .6px,transparent .6px 1.8px),linear-gradient(0deg,#f1e9d7,#cdc0a3)}
+.covers .cover::after{left:100%;top:0;width:var(--d);height:100%;transform-origin:top left;transform:skewY(-45deg);
+  background:linear-gradient(270deg,var(--board) 0 1.5px,transparent 0),linear-gradient(0deg,var(--board) 0 1.5px,transparent 0),
+    repeating-linear-gradient(90deg,rgba(90,70,40,.24) 0 .6px,transparent .6px 1.8px),linear-gradient(90deg,#d3c6aa,#a39478)}
+.hinge{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0006,#ffffff30 2px,transparent 5px,#0005 8px,#ffffff24 10px,transparent 17px,transparent calc(100% - 4px),#0003)}
 
 /* decorations */
 .decor.end-left{margin-right:-2px} /* cancels the row's gap */
@@ -211,9 +227,11 @@ dialog.crop p.limit{margin:0;font-size:.75rem}
 dialog .swatches button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;min-height:0;font-size:.7rem;border:2px solid transparent;border-radius:8px}
 dialog .swatches button[aria-pressed=true]{border-color:#8a6537;background:#8a653726}
 .swatches i{display:block;width:100%;height:46px;border-radius:3px;background-color:var(--c)}
-input.hue{-webkit-appearance:none;appearance:none;display:block;width:100%;height:16px;padding:0;margin:10px 0;border:1px solid #8a6537;border-radius:9px;background:linear-gradient(90deg,var(--match) 0 10%,#f33 10%,#ff3 25%,#3d3 40%,#3dd 55%,#36f 70%,#d3d 85%,#f33)}
-input.hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #4a3320;box-shadow:0 1px 3px #0008}
-input.hue::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #4a3320}
+input.slide{-webkit-appearance:none;appearance:none;display:block;width:100%;height:16px;padding:0;margin:10px 0;border:1px solid #8a6537;border-radius:9px}
+input.hue{background:linear-gradient(90deg,var(--match) 0 8%,#f33 16.3%,#ff3 30.3%,#3d3 44.3%,#3dd 58.3%,#36f 72.3%,#d3d 86.2%,#f33)} /* stops follow the slider's -70 to 359 */
+input.strength{background:linear-gradient(90deg,var(--c),var(--paint))}
+input.slide::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #4a3320;box-shadow:0 1px 3px #0008}
+input.slide::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #4a3320}
 @media(prefers-reduced-motion:reduce){.book{transition:none}}
 
 /* textures-start (written by textures.py) */

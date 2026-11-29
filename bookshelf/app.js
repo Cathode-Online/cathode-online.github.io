@@ -114,13 +114,18 @@ function artView(a, height) {
   return `;background-size:${size} auto;background-position:${Number(a.x)}% ${Number(a.y)}%`;
 }
 
-/* [colour, strength] of a spine's background design: the lettering's colour, or a chosen hue made light on a dark
-   spine and dark on a light one. Kept faint so the title stays easy to read. */
+/* [colour, opacity] of a spine's background design. The colour slider runs from -70 to 359: its left end is white on a
+   dark spine (the lettering's dark colour on a light one), it blends into red by 0, then goes round the hues, kept
+   light on a dark spine and dark on a light one. Intensity 50 (the usual) keeps the design faint behind the title. */
+const NO_HUE = -70, USUAL_STRENGTH = 50;
 function designPaint(b) {
-  const ink = inkOf(b), hue = b.patternHue;
-  if (!Number.isInteger(hue)) return [ink, 0.2];
+  const ink = inkOf(b), hue = Number.isInteger(b.patternHue) ? b.patternHue : NO_HUE;
+  const strength = (Number.isInteger(b.patternStrength) ? b.patternStrength : USUAL_STRENGTH) / USUAL_STRENGTH;
   const [r, g, bl] = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16));
-  return 0.3 * r + 0.59 * g + 0.11 * bl > 128 ? [`hsl(${hue},90%,68%)`, 0.34] : [`hsl(${hue},75%,32%)`, 0.3];
+  const darkSpine = 0.3 * r + 0.59 * g + 0.11 * bl > 128; // its lettering is light
+  const t = Math.max(0, Math.min(1, (hue - NO_HUE) / -NO_HUE)), h = Math.max(0, hue);
+  const color = !t ? (darkSpine ? "#ffffff" : ink) : darkSpine ? `hsl(${h},90%,${100 - 32 * t}%)` : `hsl(${h},${75 * t}%,${10 + 22 * t}%)`;
+  return [color, Math.min(1, (0.2 + (darkSpine ? 0.14 : 0.1) * t) * strength)];
 }
 
 function spineNode(b) {
@@ -199,7 +204,20 @@ function coverFace(b) {
   if (b.cover) return el("img", { src: imageUrl(b.cover), alt: b.title, loading: "lazy" });
   return el("span.nocover", { style: `--c:${colorOf(b)};--ink:${inkOf(b)}` }, el("b", null, b.title), el("i", null, b.author || ""));
 }
-const coverNode = b => el("button.book.cover", { type: "button", "aria-label": b.title + (unfinished(b) ? ", bookmarked" : ""), onclick: () => openBook(b) }, coverFace(b), bookmark(b));
+/* in cover view a book's thickness comes from its page count, as a spine's width does */
+const MAX_DEPTH = 11;
+function coverNode(b) {
+  const depth = Math.round(Math.max(5, Math.min(MAX_DEPTH, (b.pages || 320) / 55))), face = coverFace(b);
+  // the picture takes its own shape exactly, so that the pages meet its edges: as tall as usual unless too wide
+  if (face.tagName === "IMG") face.addEventListener("load", () => {
+    const shelves = $("shelves").style, shape = face.naturalWidth / face.naturalHeight;
+    const width = Math.min(parseFloat(shelves.getPropertyValue("--cw")), parseFloat(shelves.getPropertyValue("--ch")) * shape);
+    face.style.width = width + "px";
+    face.style.height = width / shape + "px";
+  });
+  return el("button.book.cover", { type: "button", "aria-label": b.title + (unfinished(b) ? ", bookmarked" : ""), onclick: () => openBook(b),
+    style: `--c:${colorOf(b)};--d:calc(${depth}px * var(--k,1))` }, face, el("span.hinge"), bookmark(b));
+}
 
 const SHELF = 340, MAX_ZOOM = 1.5; // width of one shelf in layout pixels; largest enlargement on big screens
 function render() {
@@ -238,7 +256,9 @@ function render() {
   main.replaceChildren();
   const spines = view === "spines";
   const per = scale() > 1 ? 2 : 3;
-  main.style.setProperty("--ch", Math.floor((width - (per - 1) * 12) / per * 1.5) + "px");
+  const cell = (width - (per - 1) * 12) / per;
+  main.style.setProperty("--ch", Math.floor(cell * 1.5) + "px"); // a cover's usual height
+  main.style.setProperty("--cw", Math.floor(cell - MAX_DEPTH * scale()) + "px"); // its greatest width, leaving room for the pages
   /* decorations appear among the spines only, and not while searching or filtering */
   const decor = spines && !App.narrowed ? (lib.decor || []).filter(d => DECOR[d.kind]) : [];
   if (decor.length && pinToShelves(lib.books, decor, s.sort)) App.needsSave = true;
