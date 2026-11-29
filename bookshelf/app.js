@@ -58,7 +58,7 @@ const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
 const readings = b => (b.reads || []).map((end, i) => [(b.starts || [])[i] || "", end]).filter(([s, e]) => s || e);
 /* unfinished: no finish date at all, or started again and not yet finished */
 const unfinished = b => !lastRead(b) || readings(b).some(([s, e]) => s && !e);
-const bookmark = b => unfinished(b) ? el("span.bookmark", { "aria-hidden": "true" }) : null;
+const bookmark = b => unfinished(b) ? el("span.bookmark", { "aria-hidden": "true" }, el("i")) : null;
 function readingText([start, end]) {
   if (start && end) return prettyDate(start) + " – " + prettyDate(end);
   return end ? "Finished " + prettyDate(end) : "Started " + prettyDate(start) + ", not finished yet";
@@ -193,10 +193,11 @@ function render() {
   main.style.setProperty("--k", scale());
   /* Every screen arranges the same bookcase, then enlarges or shrinks it as a whole, so each book and
      decoration stands in the same place on every phone and computer. */
-  App.zoom = Math.min(MAX_ZOOM, (document.documentElement.clientWidth - 8) / (SHELF + 38));
+  const width = CFG.shelf || SHELF; // the link-preview picture uses one wider shelf
+  App.zoom = Math.min(MAX_ZOOM, (document.documentElement.clientWidth - 8) / (width + 38));
   main.style.zoom = App.zoom;
+  main.style.width = width + 38 + "px";
   main.replaceChildren();
-  const width = SHELF;
   const spines = view === "spines";
   const rows = [[]];
   let used = 0;
