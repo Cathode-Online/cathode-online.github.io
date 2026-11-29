@@ -54,6 +54,15 @@ const colorOf = b => b.color || PALETTE[hash(b.title) % PALETTE.length];
 const inkOf = b => b.ink || "#f8efdc";
 const lastRead = b => (b.reads || []).filter(Boolean).sort().pop() || "";
 const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+/* [start, finish] for each time through the book */
+const readings = b => (b.reads || []).map((end, i) => [(b.starts || [])[i] || "", end]).filter(([s, e]) => s || e);
+/* unfinished: no finish date at all, or started again and not yet finished */
+const unfinished = b => !lastRead(b) || readings(b).some(([s, e]) => s && !e);
+const bookmark = b => unfinished(b) ? el("span.bookmark", { "aria-hidden": "true" }) : null;
+function readingText([start, end]) {
+  if (start && end) return prettyDate(start) + " – " + prettyDate(end);
+  return end ? "Finished " + prettyDate(end) : "Started " + prettyDate(start) + ", not finished yet";
+}
 function prettyDate(d) {
   if (!d) return "date not recorded";
   if (d.length === 4) return d;
@@ -81,8 +90,8 @@ function spineSize(b) {
 
 function spineNode(b) {
   const [w, h] = spineSize(b);
-  const attrs = { type: "button", title: b.title, "aria-label": b.title + (b.author ? " by " + b.author : ""), onclick: () => { if (!App.arranging) openBook(b); }, "data-book": b.id };
-  if (b.spine) return el("button.book.photo", { ...attrs, style: `width:${w}px;height:${h}px` }, el("img", { src: imageUrl(b.spine), alt: "", loading: "lazy" }));
+  const attrs = { type: "button", title: b.title, "aria-label": b.title + (b.author ? " by " + b.author : "") + (unfinished(b) ? ", bookmarked" : ""), onclick: () => { if (!App.arranging) openBook(b); }, "data-book": b.id };
+  if (b.spine) return el("button.book.photo", { ...attrs, style: `width:${w}px;height:${h}px` }, el("img", { src: imageUrl(b.spine), alt: "", loading: "lazy" }), bookmark(b));
   const style = hash(b.title + b.author) % 4;
   const by = (b.author || "").split(",")[0].trim().split(" ").pop();
   const artH = b.cover ? Math.round(h * 0.2) : 0;
@@ -93,14 +102,14 @@ function spineNode(b) {
     artH ? el("span.art", { style: `height:${artH}px;background-image:url("${imageUrl(b.cover)}")` }) : el("span.band"),
     el("span.name" + (lines === 2 ? ".two" : ""), { style: `font-size:${size.toFixed(1)}px` }, b.title),
     el("span.by", { style: by.length * 4.6 > w ? `font-size:${Math.max(6, w / by.length * 1.7).toFixed(1)}px` : "" }, by),
-    b.seriesNo ? el("span.num", null, b.seriesNo) : null);
+    b.seriesNo ? el("span.num", null, b.seriesNo) : null, bookmark(b));
 }
 
 function coverFace(b) {
   if (b.cover) return el("img", { src: imageUrl(b.cover), alt: b.title, loading: "lazy" });
   return el("span.nocover", { style: `--c:${colorOf(b)};--ink:${inkOf(b)}` }, el("b", null, b.title), el("i", null, b.author || ""));
 }
-const coverNode = b => el("button.book.cover", { type: "button", "aria-label": b.title, onclick: () => openBook(b) }, coverFace(b));
+const coverNode = b => el("button.book.cover", { type: "button", "aria-label": b.title + (unfinished(b) ? ", bookmarked" : ""), onclick: () => openBook(b) }, coverFace(b), bookmark(b));
 
 function render() {
   const lib = App.lib, q = $("find").value.trim().toLowerCase();
@@ -199,13 +208,13 @@ function openStats() {
       row("Pages in these books", pages.toLocaleString() + (noPages ? ` (${noPages} without a page count)` : "")),
       row("Average rating", rated.length ? (rated.reduce((n, b) => n + b.rating, 0) / rated.length).toFixed(1) + " ★" : "none yet")),
     el("h3", null, "Books read each year"),
-    el("table.stats", null, Object.keys(perYear).sort().reverse().map(y => row(y, perYear[y])), undated ? row("No date", undated) : null));
+    el("table.stats", null, Object.keys(perYear).sort().reverse().map(y => row(y, perYear[y])), undated ? row("No finish date", undated) : null));
   d.showModal();
 }
 
 function openBook(b) {
   const d = $("sheet");
-  const reads = (b.reads || []).slice().sort();
+  const reads = readings(b).sort((x, y) => (x[1] || x[0]).localeCompare(y[1] || y[0]));
   const parts = [
     el("button.close", { type: "button", "aria-label": "Close", onclick: () => d.close() }, "×"),
     el("div.detail", null,
@@ -216,7 +225,7 @@ function openBook(b) {
         b.series ? el("p", null, b.series + (b.seriesNo ? " · book " + b.seriesNo : "")) : null,
         b.rating ? el("p.stars", { "aria-label": b.rating + " of 5 stars" }, stars(b.rating)) : null,
         el("p.meta", null, [b.year && "Published " + b.year, b.pages && b.pages + " pages"].filter(Boolean).join(" · ")))),
-    reads.length ? el("div", null, el("h3", null, reads.length > 1 ? `Read ${reads.length} times` : "Read"), el("ul", null, reads.map(r => el("li", null, prettyDate(r))))) : null,
+    reads.length ? el("div", null, el("h3", null, "Reading dates"), el("ul", null, reads.map(r => el("li", null, readingText(r))))) : null,
     b.notes ? el("div", null, el("h3", null, "Notes"), el("p.notes", null, b.notes)) : null,
     b.google ? el("p.meta", null, el("a", { href: "https://books.google.com/books?id=" + encodeURIComponent(b.google), target: "_blank", rel: "noopener" }, "View on Google Books")) : null,
     b.hidden ? el("p.badge", null, "Hidden from the public page") : null,

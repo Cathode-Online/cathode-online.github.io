@@ -56,6 +56,15 @@ body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weigh
 .nocover b{font:700 1rem/1.15 'Cormorant Garamond',serif;overflow-wrap:anywhere}
 .nocover i{font-size:.7rem}
 
+/* a ribbon marker poking out of an unfinished book */
+.book.drawn .bookmark,.book.photo .bookmark,.book.cover .bookmark{position:absolute;z-index:1;width:10px;height:34px;top:-17px;right:22%;background:linear-gradient(90deg,#e0453a,#b3231b);clip-path:polygon(0 0,50% 7px,100% 0,100% 100%,0 100%);pointer-events:none}
+.book.cover .bookmark{width:14px;height:40px;top:-9px;right:16%}
+.book.drawn:has(.bookmark),.book.photo:has(.bookmark){overflow:visible}
+.drawn .art{border-radius:3px 3px 0 0}
+.photo img{border-radius:inherit}
+.reading-dates{border-left:3px solid #d8c6a4;padding-left:10px;margin-bottom:10px}
+.reading-dates label{margin-top:4px}
+
 /* sheets */
 dialog{color:var(--ink);background:var(--cream);border:0;border-radius:16px 16px 0 0;margin:auto auto 0;width:min(560px,100%);max-width:100%;max-height:92dvh;padding:18px 16px calc(24px + env(safe-area-inset-bottom));overflow:auto}
 dialog::backdrop{background:#000a}
