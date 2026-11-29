@@ -84,7 +84,11 @@ const SORT = {
 
 function spineSize(b) {
   const h = ({ pocket: 156, paperback: 178, hardcover: 196 }[b.format] || 178) + (hash(b.title) % 9) - 4;
-  const w = b.spine && b.spineRatio ? Math.max(18, Math.min(90, h * b.spineRatio)) : Math.max(27, Math.min(64, (b.pages || 320) * 0.09));
+  let w = b.spine && b.spineRatio ? Math.max(18, Math.min(90, h * b.spineRatio)) : Math.max(27, Math.min(64, (b.pages || 320) * 0.09));
+  if (!b.spine) { // a long title needs a spine wide enough for two or three lines
+    const long = (b.title || "").length * 5.5 / (h * 0.8 - 66);
+    w = Math.max(w, long > 2 ? 50 : long > 1 ? 38 : 0);
+  }
   return [Math.round(w * scale()), Math.round(h * scale())];
 }
 
@@ -95,15 +99,56 @@ function spineNode(b) {
   const style = hash(b.title + b.author) % 4;
   const by = (b.author || "").split(",")[0].trim().split(" ").pop();
   const artH = b.cover ? Math.round(h * 0.2) : 0;
-  const room = h - artH - 52;
-  const lines = w >= 44 && b.title.length > 22 ? 2 : 1;
-  const size = Math.max(9, Math.min(17, w / (lines + 1.1), room * lines / (b.title.length * 0.5)));
   return el("button.book.drawn.s" + style, { ...attrs, style: `width:${w}px;height:${h}px;--c:${colorOf(b)};--ink:${inkOf(b)}` },
     artH ? el("span.art", { style: `height:${artH}px;background-image:url("${imageUrl(b.cover)}")` }) : el("span.band"),
-    el("span.name" + (lines === 2 ? ".two" : ""), { style: `font-size:${size.toFixed(1)}px` }, b.title),
-    el("span.by", { style: by.length * 4.6 > w ? `font-size:${Math.max(6, w / by.length * 1.7).toFixed(1)}px` : "" }, by),
+    el("span.name", null, b.title),
+    el("span.by", null, by),
     b.seriesNo ? el("span.num", null, b.seriesNo) : null, bookmark(b));
 }
+
+/* Spine lettering is sized by measuring it on screen, so whole titles show in every font and shelf size. */
+const fitted = new Map();
+function fitSpines(root = document) {
+  for (const spine of root.querySelectorAll(".book.drawn")) {
+    const name = spine.querySelector(".name"), by = spine.querySelector(".by");
+    const w = parseFloat(spine.style.width), h = parseFloat(spine.style.height);
+    if (!name || !spine.clientHeight) continue; // not on screen
+    const key = [name.textContent, by.textContent, w, h, spine.className, document.body.dataset.spines, !!spine.querySelector(".art"), !!spine.querySelector(".num")].join("|");
+    let fit = fitted.get(key);
+    if (!fit) {
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      const fits = (size, wrap) => {
+        name.style.fontSize = size + "px";
+        name.style.whiteSpace = wrap ? "normal" : "nowrap";
+        const text = range.getBoundingClientRect();
+        return text.height <= name.clientHeight - 8 && text.width <= w - 3;
+      };
+      /* the largest size from 6px up that fits, or 0 */
+      const largest = wrap => {
+        let low = 12, high = Math.floor(Math.max(6, Math.min(18, w * 0.48)) * 2), best = 0; // in half pixels
+        while (low <= high) { const mid = (low + high) >> 1; if (fits(mid / 2, wrap)) { best = mid / 2; low = mid + 1; } else high = mid - 1; }
+        return best;
+      };
+      const choose = () => { const one = largest(false); if (one >= 10) return { size: one, wrap: false }; const two = largest(true); return two > one ? { size: two, wrap: true } : { size: one, wrap: false }; };
+      spine.classList.remove("noart", "tight");
+      fit = choose();
+      if (fit.size < 8) { spine.classList.add("noart"); fit = { ...choose(), noart: true }; } // give the title the picture's room
+      if (!fit.size) fit = { size: 6, wrap: true, noart: true, tight: true };
+      by.style.fontSize = "";
+      let size = 8;
+      while (by.scrollWidth > by.clientWidth && size > 4.5) by.style.fontSize = (size -= 0.5) + "px";
+      fit.by = by.style.fontSize;
+      if (document.fonts.status === "loaded") fitted.set(key, fit);
+    }
+    spine.classList.toggle("noart", !!fit.noart);
+    spine.classList.toggle("tight", !!fit.tight);
+    name.style.fontSize = fit.size + "px";
+    name.style.whiteSpace = fit.wrap ? "normal" : "nowrap";
+    by.style.fontSize = fit.by;
+  }
+}
+document.fonts.addEventListener("loadingdone", () => { fitted.clear(); fitSpines(); });
 
 function coverFace(b) {
   if (b.cover) return el("img", { src: imageUrl(b.cover), alt: b.title, loading: "lazy" });
@@ -163,6 +208,7 @@ function render() {
   for (const row of rows)
     main.append(el("section.shelf", null, el("div.row", { style: spines ? "" : `grid-template-columns:repeat(${per},1fr)` },
       row.map(item => item.d ? decorNode(item.d) : (spines ? spineNode : coverNode)(item.b))), el("div.plank")));
+  fitSpines(main);
 }
 
 /* each decoration stands after its book; if that book is gone or hidden, after the nearest one remembered */
