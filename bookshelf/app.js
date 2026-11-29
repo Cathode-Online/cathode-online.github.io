@@ -62,11 +62,14 @@ function prettyDate(d) {
 
 const bare = t => t.toLowerCase().replace(/^(the|a|an) /, "");
 const surname = b => (b.author || "~").split(",")[0].trim().split(" ").pop().toLowerCase();
+/* "The Empyrean", "empyrean" and "Empyrean Series" are one series; "#2" and "Book 2" are number 2 */
+const seriesKey = s => (s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/^(the|a|an) /, "").replace(/ (series|saga)$/, "");
+const seriesNumber = b => { const m = String(b.seriesNo || "").match(/\d+(\.\d+)?/); return m ? Number(m[0]) : 10000; };
 const SORT = {
   recent: (a, b) => lastRead(b).localeCompare(lastRead(a)) || (b.added || "").localeCompare(a.added || ""),
   title: (a, b) => bare(a.title).localeCompare(bare(b.title)),
-  author: (a, b) => surname(a).localeCompare(surname(b)) || (a.series || "").localeCompare(b.series || "") ||
-    (parseFloat(a.seriesNo) || 0) - (parseFloat(b.seriesNo) || 0) || bare(a.title).localeCompare(bare(b.title)),
+  author: (a, b) => surname(a).localeCompare(surname(b)) || seriesKey(a.series).localeCompare(seriesKey(b.series)) ||
+    seriesNumber(a) - seriesNumber(b) || bare(a.title).localeCompare(bare(b.title)),
   rating: (a, b) => (b.rating || 0) - (a.rating || 0) || bare(a.title).localeCompare(bare(b.title))
 };
 
@@ -78,7 +81,7 @@ function spineSize(b) {
 
 function spineNode(b) {
   const [w, h] = spineSize(b);
-  const attrs = { type: "button", title: b.title, "aria-label": b.title + (b.author ? " by " + b.author : ""), onclick: () => openBook(b) };
+  const attrs = { type: "button", title: b.title, "aria-label": b.title + (b.author ? " by " + b.author : ""), onclick: () => { if (!App.arranging) openBook(b); }, "data-book": b.id };
   if (b.spine) return el("button.book.photo", { ...attrs, style: `width:${w}px;height:${h}px` }, el("img", { src: imageUrl(b.spine), alt: "", loading: "lazy" }));
   const style = hash(b.title + b.author) % 4;
   const by = (b.author || "").split(",")[0].trim().split(" ").pop();
@@ -110,7 +113,12 @@ function render() {
   $("v-spines").setAttribute("aria-pressed", view === "spines");
   $("v-covers").setAttribute("aria-pressed", view === "covers");
   fillFilter($("f-year"), "Any year", [...new Set(lib.books.flatMap(b => (b.reads || []).filter(Boolean).map(r => r.slice(0, 4))))].sort().reverse());
-  fillFilter($("f-series"), "Any series", [...new Set(lib.books.map(b => b.series).filter(Boolean))].sort());
+  const names = new Map(); // one entry per series, under its shortest spelling
+  for (const b of lib.books) {
+    const key = seriesKey(b.series);
+    if (key && (!names.has(key) || b.series.length < names.get(key).length)) names.set(key, b.series);
+  }
+  fillFilter($("f-series"), "Any series", [...names.values()].sort());
   const year = $("f-year").value, stars_ = $("f-rating").value, series = $("f-series").value;
   const filtered = !!(year || stars_ || series);
   $("filter").textContent = filtered ? "Filter •" : "Filter";
@@ -119,7 +127,7 @@ function render() {
     (!q || [b.title, b.author, b.series].join(" ").toLowerCase().includes(q)) &&
     (!year || (b.reads || []).some(r => r.startsWith(year))) &&
     (!stars_ || (stars_ === "0" ? !b.rating : (b.rating || 0) >= Number(stars_))) &&
-    (!series || b.series === series)).sort(SORT[$("sort").value]);
+    (!series || seriesKey(b.series) === seriesKey(series))).sort(SORT[$("sort").value]);
   const total = lib.books.length === 1 ? "1 book" : lib.books.length + " books";
   $("count").textContent = App.narrowed ? books.length + " of " + total : total;
   $("tools").hidden = false;
@@ -132,17 +140,38 @@ function render() {
   const rows = [[]];
   let used = 0;
   const per = Math.max(scale() > 1 ? 2 : 3, Math.floor((width + 12) / (112 * scale())));
-  for (const b of books) {
-    const w = spines ? spineSize(b)[0] + 2 : 0;
+  /* decorations appear among the spines only, and not while searching or filtering */
+  const items = spines && !App.narrowed ? withDecor(books, lib.decor || []) : books.map(b => ({ b }));
+  for (const item of items) {
+    const w = !spines ? 0 : item.d ? decorSize(item.d, scale())[0] + 8 : spineSize(item.b)[0] + 2;
     const row = rows[rows.length - 1];
     if (row.length && (spines ? used + w > width : row.length >= per)) { rows.push([]); used = 0; }
-    rows[rows.length - 1].push(b);
+    rows[rows.length - 1].push(item);
     used += w;
   }
-  if (!books.length) main.append(el("p.empty", null, lib.books.length ? "No book matches that." : "No books on the shelf yet."));
+  if (!items.length) main.append(el("p.empty", null, lib.books.length ? "No book matches that." : "No books on the shelf yet."));
   while (rows.length < 3) rows.push([]);
   for (const row of rows)
-    main.append(el("section.shelf", null, el("div.row", { style: spines ? "" : `grid-template-columns:repeat(${per},1fr)` }, row.map(spines ? spineNode : coverNode)), el("div.plank")));
+    main.append(el("section.shelf", null, el("div.row", { style: spines ? "" : `grid-template-columns:repeat(${per},1fr)` },
+      row.map(item => item.d ? decorNode(item.d) : (spines ? spineNode : coverNode)(item.b))), el("div.plank")));
+}
+
+/* each decoration stands after its book; if that book is gone or hidden, after the nearest one remembered */
+function withDecor(books, decor) {
+  const here = new Set(books.map(b => b.id)), after = new Map();
+  for (const d of decor) {
+    if (!DECOR[d.kind]) continue;
+    const anchor = [d.after, ...(d.fallback || [])].find(id => here.has(id)) || "";
+    after.set(anchor, [...(after.get(anchor) || []), { d }]);
+  }
+  return [...(after.get("") || []), ...books.flatMap(b => [{ b }, ...(after.get(b.id) || [])])];
+}
+
+function decorNode(d) {
+  const node = el("div.decor", { title: DECOR[d.kind].name }, decorArt(d, scale()));
+  node.dataset.decor = d.id;
+  if (App.arranging && App.selected === d.id) node.classList.add("selected");
+  return node;
 }
 
 function fillFilter(select, any, values) {
@@ -234,5 +263,5 @@ addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() =>
 
 if (CFG.mode === "edit") {
   const load = src => new Promise((ok, no) => document.head.append(el("script", { src, onload: ok, onerror: no })));
-  load("crop.js").then(() => load("edit.js"));
+  load("crop.js").then(() => load("arrange.js")).then(() => load("edit.js"));
 } else loadView();

@@ -1,0 +1,61 @@
+"use strict";
+/* Shelf decorations, drawn for this app. Each drawing stands on y=100 of a box w wide and 100 tall.
+   w and h are the on-screen size in pixels on a medium shelf; c is the main colour. */
+const leaf = (x, y, rx, ry, turn, fill) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${turn} ${x} ${y})" fill="${fill}"/>`;
+const pot = (c, x, y, w) => `<path d="M${x} ${y}h${w}l-${w * 0.14} ${100 - y}h-${w * 0.72}z" fill="${c}"/><rect x="${x - 2}" y="${y - 5}" width="${w + 4}" height="7" rx="2" fill="${c}"/><rect x="${x - 2}" y="${y - 5}" width="${w + 4}" height="7" rx="2" fill="#fff" opacity=".18"/>`;
+const shine = d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>`;
+
+const DECOR = {
+  succulent: { name: "Succulent", vw: 60, w: 54, h: 66, c: "#c8714f", draw: c =>
+    [-70, -40, 0, 40, 70].map((a, i) => leaf(30 + a * 0.22, 50 + Math.abs(a) * 0.12, 7, 20, a * 0.8, i % 2 ? "#6f9e78" : "#83b38a")).join("") + leaf(30, 55, 6, 13, 0, "#a5cba0") + pot(c, 10, 68, 40) },
+  leafy: { name: "Leafy plant", vw: 72, w: 66, h: 140, c: "#e8e0d2", draw: c =>
+    `<path d="M36 76Q34 40 20 24M36 76Q38 44 54 30M36 76Q36 36 38 12" stroke="#4d6b3a" stroke-width="2" fill="none"/>` +
+    [[18, 22, -45], [55, 28, 45], [38, 12, 5], [22, 46, -65], [52, 50, 60], [30, 32, -20], [48, 16, 30]].map(([x, y, a], i) => leaf(x, y, 8, 15, a, i % 2 ? "#3f7a4a" : "#559058")).join("") + pot(c, 20, 76, 32) },
+  cactus: { name: "Cactus", vw: 54, w: 48, h: 92, c: "#b35c44", draw: c =>
+    `<g fill="#4f8a5b"><rect x="19" y="12" width="16" height="68" rx="8"/><path d="M19 52h-6a7 7 0 0 1-7-7V32a4.5 4.5 0 0 1 9 0v10h4zM35 62h6a7 7 0 0 0 7-7V42a4.5 4.5 0 0 0-9 0v10h-4z"/></g><path d="M27 18v54M23 22v48M31 22v48" stroke="#cfe3c4" stroke-width=".8" stroke-dasharray="2 5"/><circle cx="27" cy="11" r="4" fill="#e8798f"/>` + pot(c, 11, 76, 32) },
+  vine: { name: "Trailing vine", vw: 62, w: 62, h: 104, c: "#7d93a8", draw: c =>
+    `<path d="M20 46Q4 60 12 96M42 46Q58 62 50 90M30 46Q26 66 30 78" stroke="#4d6b3a" stroke-width="1.8" fill="none"/>` +
+    [[9, 60], [12, 74], [8, 86], [15, 94], [52, 60], [55, 73], [49, 86], [27, 64], [32, 76], [20, 28], [31, 22], [43, 29], [25, 36], [38, 36]].map(([x, y], i) => leaf(x, y, 5.5, 7.5, (i % 3 - 1) * 38, i % 2 ? "#4b8a55" : "#6aa664")).join("") +
+    `<path d="M14 40h34q0 24-17 24T14 40z" fill="${c}"/><rect x="13" y="38" width="36" height="5" rx="2" fill="${c}"/>` + shine("M19 46q1 10 9 14") + `<path d="M25 63h12l3 37H22z" fill="${c}" opacity=".85"/>` },
+  vase: { name: "Vase", vw: 44, w: 44, h: 98, c: "#2f6f8f", draw: c =>
+    `<path d="M17 20h10v10q0 6 8 15 9 12 6 30-3 18-9 25H12q-6-7-9-25-3-18 6-30 8-9 8-15z" fill="${c}"/><rect x="14" y="15" width="16" height="7" rx="2" fill="${c}"/>` + shine("M12 52q-6 14 0 33") + `<path d="M5 68q17 8 34 0" stroke="#fff" stroke-width="2" opacity=".5" fill="none"/>` },
+  candle: { name: "Candle", vw: 32, w: 32, h: 70, c: "#efe3c8", draw: c =>
+    `<path d="M16 5q10 14 0 23-10-9 0-23z" fill="#ffb93b"/><path d="M16 14q5 7 0 12-5-5 0-12z" fill="#fff1b0"/><path d="M16 27v8" stroke="#3a2a1a" stroke-width="1.5"/><rect x="5" y="33" width="22" height="61" rx="3" fill="${c}"/><ellipse cx="16" cy="34" rx="11" ry="3" fill="#fff" opacity=".4"/><rect x="2" y="92" width="28" height="8" rx="3" fill="#8a6a35"/>` },
+  cat: { name: "Cat statue", vw: 58, w: 52, h: 90, c: "#2d2a2c", draw: c =>
+    `<path d="M10 100q-5-30 10-45-6-8-5-22l-1-23 11 11q4-1 8 0l11-11-1 23q1 14-6 22 16 13 11 45z" fill="${c}"/><path d="M38 98q16 0 11-22" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#e9c35a"><ellipse cx="23" cy="33" rx="3" ry="4"/><ellipse cx="35" cy="33" rx="3" ry="4"/></g><path d="M27 42h4l-2 3z" fill="#d98c8c"/><path d="M18 62q10 8 22 0" stroke="#d9ad5f" stroke-width="3" fill="none"/>` },
+  bust: { name: "Bust", vw: 56, w: 54, h: 94, c: "#e6e1d6", draw: c =>
+    `<path d="M20 12q16-12 26 4 4 10-2 18l4 8-6 2q1 10-10 10l-1 8q16 3 19 20H6q3-17 19-20v-9q-12-8-11-22 0-13 6-19z" fill="${c}"/><path d="M17 26q4-18 22-17-12 6-11 20-6 2-5 12-6-4-6-15z" fill="#000" opacity=".13"/><rect x="10" y="81" width="36" height="7" fill="${c}"/><rect x="14" y="88" width="28" height="12" fill="${c}"/><rect x="14" y="88" width="28" height="12" fill="#000" opacity=".18"/>` },
+  globe: { name: "Globe", vw: 68, w: 68, h: 90, c: "#3d7ea6", draw: c =>
+    `<circle cx="34" cy="38" r="27" fill="${c}"/><path d="M18 22q12-8 20 0t-4 12q-10 2-6 12t-10 6q-10-12 0-30zM44 36q12-2 14 6-4 14-14 16-6-10 0-22z" fill="#8fbf74"/>` + shine("M17 26q-6 12 1 25") + `<path d="M55 10a34 34 0 0 1-42 52" stroke="#b9904a" stroke-width="3.5" fill="none"/><path d="M31 71h6v18h-6z" fill="#8a6a35"/><ellipse cx="34" cy="94" rx="20" ry="6" fill="#b9904a"/>` },
+  hourglass: { name: "Hourglass", vw: 42, w: 42, h: 80, c: "#8a5a2d", draw: c =>
+    `<path d="M10 10h22q0 26-9 40 9 14 9 40H10q0-26 9-40-9-14-9-40z" fill="#dff0f5" opacity=".75"/><path d="M14 26h14q-3 14-7 20-4-6-7-20zM12 89q2-17 9-22 7 5 9 22z" fill="#d9b25f"/><path d="M21 46v28" stroke="#d9b25f" stroke-width="1"/><g fill="${c}"><rect x="3" y="2" width="36" height="9" rx="2"/><rect x="3" y="90" width="36" height="10" rx="2"/><rect x="4" y="10" width="3" height="80"/><rect x="35" y="10" width="3" height="80"/></g>` },
+  clock: { name: "Mantel clock", vw: 70, w: 70, h: 80, c: "#6b3f22", draw: c =>
+    `<path d="M7 94V46a28 38 0 0 1 56 0v48z" fill="${c}"/><rect x="2" y="90" width="66" height="10" rx="2" fill="${c}"/><circle cx="35" cy="48" r="23" fill="#f7efdc" stroke="#d9ad5f" stroke-width="4"/><path d="M35 48V32M35 48l12 7" stroke="#2d1d14" stroke-width="2.5" stroke-linecap="round"/><g fill="#2d1d14"><circle cx="35" cy="30" r="1.5"/><circle cx="53" cy="48" r="1.5"/><circle cx="35" cy="66" r="1.5"/><circle cx="17" cy="48" r="1.5"/></g><rect x="14" y="78" width="42" height="3" fill="#d9ad5f"/>` },
+  bookends: { name: "Bookend", vw: 40, w: 40, h: 84, c: "#4b5158", draw: c =>
+    `<path d="M6 8h9v84h23v8H6z" fill="${c}"/><circle cx="26" cy="80" r="12" fill="#d9ad5f"/><circle cx="26" cy="80" r="5" fill="${c}"/>` + shine("M10 14v70") },
+  "frame-wood": { name: "Wood frame", frame: true, c: "#8a5a33" },
+  "frame-gold": { name: "Gold frame", frame: true, c: "#c9a14a" },
+  "frame-oval": { name: "Oval frame", frame: true, oval: true, c: "#b08a45" }
+};
+
+const decorColor = d => /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : DECOR[d.kind].c;
+
+function decorSize(d, k) {
+  const t = DECOR[d.kind];
+  if (!t.frame) return [Math.round(t.w * k), Math.round(t.h * k)];
+  const h = 100, ratio = d.image && d.ratio ? d.ratio : 0.75;
+  return [Math.round(Math.max(54, Math.min(128, h * ratio)) * k), Math.round(h * k)];
+}
+
+/* the picture of one decoration, k = shelf size */
+function decorArt(d, k) {
+  const t = DECOR[d.kind], [w, h] = decorSize(d, k);
+  if (t.frame) {
+    return el("span.frame-art" + (t.oval ? ".oval" : ""), { style: `width:${w}px;height:${h}px;--c:${decorColor(d)}` },
+      d.image ? el("img", { src: imageUrl(d.image), alt: "", draggable: false }) : el("span", null, "Photo"));
+  }
+  const span = el("span.art-svg", { style: `width:${w}px;height:${h}px` });
+  // only the drawing text above and a checked colour go in here
+  span.innerHTML = `<svg viewBox="0 0 ${t.vw} 100" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${t.draw(decorColor(d))}</svg>`;
+  return span;
+}
