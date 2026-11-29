@@ -126,6 +126,18 @@ function openBook(b) {
   d.showModal();
 }
 
+const PUBLIC_URL = "https://cathode-online.github.io/bookshelf/";
+function toast(text) {
+  document.querySelector(".toast")?.remove();
+  const t = el("div.toast", { role: "status" }, text);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2500);
+}
+$("share").onclick = async () => {
+  try { await navigator.clipboard.writeText(PUBLIC_URL); toast("Link copied"); }
+  catch { prompt("Copy this link:", PUBLIC_URL); }
+};
+
 async function loadView() {
   try {
     const r = await fetch(CFG.data, { cache: "no-cache" });
