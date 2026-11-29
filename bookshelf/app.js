@@ -96,18 +96,32 @@ const SORT = {
   rating: (a, b) => (b.rating || 0) - (a.rating || 0) || bare(a.title).localeCompare(bare(b.title))
 };
 
+/* A drawn spine is as wide as its page count makes it, whatever its title or picture. A photographed spine keeps its photo's shape. */
 function spineSize(b) {
   const h = ({ pocket: 156, paperback: 178, hardcover: 196 }[b.format] || 178) + (hash(b.title) % 9) - 4;
-  let w = b.spine && b.spineRatio ? Math.max(18, Math.min(90, h * b.spineRatio)) : Math.max(27, Math.min(64, (b.pages || 320) * 0.09));
-  if (!b.spine) { // a long title needs a spine wide enough for two or three lines
-    const long = (b.title || "").length * 5.5 / (h * 0.8 - 66);
-    w = Math.max(w, long > 2 ? 50 : long > 1 ? 38 : 0);
-  }
+  const w = b.spine && b.spineRatio ? Math.max(18, Math.min(90, h * b.spineRatio)) : Math.max(27, Math.min(64, (b.pages || 320) * 0.09));
   return [Math.round(w * scale()), Math.round(h * scale())];
 }
 
+const ART = 0.2, ART_MAX = 0.45; // share of a drawn spine's height the cover picture takes: usually, and at most
+const artShare = b => Math.max(ART, Math.min(ART_MAX, Number(b.artCrop && b.artCrop.h) || ART));
 /* the chosen window onto the cover; without one the stylesheet's usual view applies */
-const artView = a => a ? `;background-size:${100 / Number(a.z)}% auto;background-position:${Number(a.x)}% ${Number(a.y)}%` : "";
+function artView(a, height) {
+  if (!a) return "";
+  let size = 100 / Number(a.z) + "%";
+  // r is the cover's width / height: never draw it too small to fill the picture, even if the spine's width changes later
+  if (a.r) size = `max(${size},${Math.floor(height * Number(a.r))}px)`;
+  return `;background-size:${size} auto;background-position:${Number(a.x)}% ${Number(a.y)}%`;
+}
+
+/* [colour, strength] of a spine's background design: the lettering's colour, or a chosen hue made light on a dark
+   spine and dark on a light one. Kept faint so the title stays easy to read. */
+function designPaint(b) {
+  const ink = inkOf(b), hue = b.patternHue;
+  if (!Number.isInteger(hue)) return [ink, 0.2];
+  const [r, g, bl] = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16));
+  return 0.3 * r + 0.59 * g + 0.11 * bl > 128 ? [`hsl(${hue},90%,68%)`, 0.34] : [`hsl(${hue},75%,32%)`, 0.3];
+}
 
 function spineNode(b) {
   const [w, h] = spineSize(b);
@@ -115,12 +129,15 @@ function spineNode(b) {
   if (b.spine) return el("button.book.photo", { ...attrs, style: `width:${w}px;height:${h}px` }, el("img", { src: imageUrl(b.spine), alt: "", loading: "lazy" }), bookmark(b));
   const style = hash(b.title + b.author) % 4;
   const by = (b.author || "").split(",")[0].trim().split(" ").pop();
-  const artH = b.cover ? Math.round(h * 0.2) : 0;
+  const artH = b.cover ? Math.round(h * artShare(b)) : 0;
+  // a browser may hold an older decor.js for a few minutes after an update: draw the spine plain until then
+  const design = typeof spineDesign === "function" ? spineDesign(b.pattern, ...designPaint(b), scale()) : "";
   return el("button.book.drawn.s" + style, { ...attrs, style: `width:${w}px;height:${h}px;--c:${colorOf(b)};--ink:${inkOf(b)}` },
-    artH ? el("span.art", { style: `height:${artH}px;background-image:url("${imageUrl(b.cover)}")${artView(b.artCrop)}` }) : el("span.band"),
-    el("span.name", null, b.title),
-    el("span.by", null, by),
-    b.seriesNo ? el("span.num", null, b.seriesNo) : null, bookmark(b));
+    artH ? el("span.art", { style: `height:${artH}px;background-image:url("${imageUrl(b.cover)}")${artView(b.artCrop, artH)}`, "data-full": artH, "data-usual": Math.round(h * ART) }) : el("span.band"),
+    el("span.low" + (design ? ".patterned" : ""), design ? { style: design } : null,
+      el("span.name", null, b.title),
+      el("span.by", null, by),
+      b.seriesNo ? el("span.num", null, b.seriesNo) : null), bookmark(b));
 }
 
 /* Spine lettering is sized by measuring it on screen, so whole titles show in every font and shelf size. */
@@ -130,7 +147,8 @@ function fitSpines(root = document) {
     const name = spine.querySelector(".name"), by = spine.querySelector(".by");
     const w = parseFloat(spine.style.width), h = parseFloat(spine.style.height);
     if (!name || !spine.clientHeight) continue; // not on screen
-    const key = [name.textContent, by.textContent, w, h, spine.className, document.body.dataset.spines, !!spine.querySelector(".art"), !!spine.querySelector(".num")].join("|");
+    const art = spine.querySelector(".art"), full = art ? Number(art.dataset.full) : 0;
+    const key = [name.textContent, by.textContent, w, h, spine.className, document.body.dataset.spines, full, !!spine.querySelector(".num")].join("|");
     let fit = fitted.get(key);
     if (!fit) {
       const range = document.createRange();
@@ -151,9 +169,16 @@ function fitSpines(root = document) {
       };
       const choose = () => { const one = largest(false); if (one >= 10) return { size: one, wrap: false }; const two = largest(true); return two > one ? { size: two, wrap: true } : { size: one, wrap: false }; };
       spine.classList.remove("noart", "tight");
+      let tall = full;
+      if (art) art.style.height = tall + "px";
       fit = choose();
+      while (fit.size < 8 && art && tall > Number(art.dataset.usual)) { // first take back any extra picture height
+        art.style.height = (tall = Math.max(Number(art.dataset.usual), tall - 3)) + "px";
+        fit = choose();
+      }
       if (fit.size < 8) { spine.classList.add("noart"); fit = { ...choose(), noart: true }; } // give the title the picture's room
       if (!fit.size) fit = { size: 6, wrap: true, noart: true, tight: true };
+      fit.art = tall;
       by.style.fontSize = "";
       let size = 8;
       while (by.scrollWidth > by.clientWidth && size > 4.5) by.style.fontSize = (size -= 0.5) + "px";
@@ -162,6 +187,7 @@ function fitSpines(root = document) {
     }
     spine.classList.toggle("noart", !!fit.noart);
     spine.classList.toggle("tight", !!fit.tight);
+    if (art) art.style.height = fit.art + "px";
     name.style.fontSize = fit.size + "px";
     name.style.whiteSpace = fit.wrap ? "normal" : "nowrap";
     by.style.fontSize = fit.by;

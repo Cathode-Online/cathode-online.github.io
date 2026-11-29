@@ -35,7 +35,7 @@ body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weigh
 .book{flex:none;border:0;padding:0;min-height:0;background:none;position:relative;transition:transform .15s}
 .book:hover,.book:focus-visible{transform:translateY(-7px)}
 
-.drawn{flex-direction:column;justify-content:flex-start;background:var(--c);color:var(--ink);border-radius:3px 3px 1px 1px;overflow:hidden;box-shadow:inset 5px 0 7px #ffffff1f,inset -7px 0 9px #0006,1px 0 3px #0008}
+.drawn{flex-direction:column;justify-content:flex-start;background:var(--c);color:var(--ink);border-radius:0 0 1px 1px;overflow:hidden;box-shadow:inset 5px 0 7px #ffffff1f,inset -7px 0 9px #0006,1px 0 3px #0008}
 .art{width:100%;flex:none;background-size:cover;background-position:left center;border-bottom:2px solid var(--ink)}
 .band{width:100%;height:15px;flex:none;border-bottom:3px double var(--ink)}
 .name{writing-mode:vertical-rl;flex:1;min-height:0;max-width:100%;overflow:hidden;white-space:nowrap;padding:4px 0;line-height:1.05;font-weight:600;text-align:center;align-self:center}
@@ -47,7 +47,10 @@ body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weigh
 .by{flex:none;width:100%;overflow:hidden;white-space:nowrap;font:500 8px/1.2 Oswald,sans-serif;text-transform:uppercase;text-align:center;padding:4px 1px 6px;border-top:1px solid var(--ink)}
 .s3 .by,.s0 .by{border-top-width:3px;border-top-style:double}
 .num{flex:none;font:500 9px/1 Oswald,sans-serif;margin-bottom:5px}
-.photo{overflow:hidden;border-radius:2px;box-shadow:1px 0 3px #000a}
+/* the solid part under the picture, where a faint design can sit behind the lettering */
+.low{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;background-position:center top}
+.low.patterned{text-shadow:0 0 2px var(--c),0 0 2px var(--c),0 0 4px var(--c)}
+.photo{overflow:hidden;border-radius:0 0 2px 2px;box-shadow:1px 0 3px #000a}
 .photo img{display:block;width:100%;height:100%;object-fit:cover}
 
 .cover{width:100%;aspect-ratio:2/3;display:flex;align-items:flex-end}
@@ -59,12 +62,13 @@ body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weigh
 /* Bookmarks, spine view. Seen from very slightly above, every spine shows a sliver of its top: boards and pages.
    The marker lies between the pages, so it is seen edge-on, standing in a slit; the front of the sliver is drawn
    again over its base and the cord comes forward over the edge. (Layering idea: Claude Opus.) */
-.book.drawn,.book.photo{--board:color-mix(in srgb,var(--c,#3b302a) 72%,#000);--bx:62%;--cx:6;
-  --pagetop:linear-gradient(to top,var(--board) 0 calc(1.2px * var(--k,1)),transparent 0),
+.book.drawn,.book.photo{--board:color-mix(in srgb,var(--c,#3b302a) 72%,#000);--bx:62%;--cx:6;--lip:calc(1.2px * var(--k,1));
+  --pagetop:linear-gradient(to top,var(--board) 0 var(--lip),transparent 0),
     linear-gradient(90deg,var(--board) 0 1.5px,transparent 1.5px calc(100% - 1.5px),var(--board) 0),
     repeating-linear-gradient(90deg,rgba(90,70,40,.18) 0 .6px,transparent .6px 1.8px),
     linear-gradient(to top,#efe6d2,#c9bc9f)}
 .book.photo{--board:#2e2621}
+.book.drawn:has(.art),.book.photo{--lip:0px} /* a picture runs right up to the pages */
 .book.drawn,.book.photo{overflow:visible}
 .book.drawn::before,.book.photo::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(5px * var(--k,1));pointer-events:none;background:var(--pagetop);background-size:100% calc(5px * var(--k,1));background-position:bottom}
 .book.drawn .bookmark,.book.photo .bookmark{position:absolute;left:0;right:0;bottom:100%;height:calc(28px * var(--k,1));z-index:1;pointer-events:none}
@@ -79,7 +83,6 @@ body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weigh
 .book.cover .bookmark i{display:none}
 .covers .row:has(.bookmark){padding-top:calc(26px * var(--k,1))}
 
-.drawn .art{border-radius:3px 3px 0 0}
 .photo img{border-radius:inherit}
 .reading-dates{border-left:3px solid #d8c6a4;padding-left:10px;margin-bottom:10px}
 .reading-dates label{margin-top:4px}
@@ -198,7 +201,19 @@ dialog.crop .actions{justify-content:center;margin:0}
 .art-frame .window{position:absolute;border:2px solid #ffd27a;box-shadow:0 0 0 2000px #000a}
 dialog.crop .zoom{display:flex;gap:10px;align-items:center;justify-content:center;font-size:.85rem}
 .zoom input{flex:1;max-width:320px;accent-color:#ffd27a}
-.sample{flex:none;height:104px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;padding-top:8px} /* the top of the spine */
+.zoom span{width:6.5em;text-align:right}
+dialog.crop p.limit{margin:0;font-size:.75rem}
+.sample{flex:none;display:flex;justify-content:center;align-items:flex-end;padding-top:6px;zoom:.85} /* the whole spine */
+@media(max-height:640px){.sample{zoom:.6}}
+/* choosing a spine's background design */
+.designs{margin-top:10px;font-size:.85rem}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:4px}
+dialog .swatches button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;min-height:0;font-size:.7rem;border:2px solid transparent;border-radius:8px}
+dialog .swatches button[aria-pressed=true]{border-color:#8a6537;background:#8a653726}
+.swatches i{display:block;width:100%;height:46px;border-radius:3px;background-color:var(--c)}
+input.hue{-webkit-appearance:none;appearance:none;display:block;width:100%;height:16px;padding:0;margin:10px 0;border:1px solid #8a6537;border-radius:9px;background:linear-gradient(90deg,var(--match) 0 10%,#f33 10%,#ff3 25%,#3d3 40%,#3dd 55%,#36f 70%,#d3d 85%,#f33)}
+input.hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #4a3320;box-shadow:0 1px 3px #0008}
+input.hue::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #4a3320}
 @media(prefers-reduced-motion:reduce){.book{transition:none}}
 
 /* textures-start (written by textures.py) */

@@ -5,6 +5,33 @@ const leaf = (x, y, rx, ry, turn, fill) => `<ellipse cx="${x}" cy="${y}" rx="${r
 const pot = (c, x, y, w) => `<path d="M${x} ${y}h${w}l-${w * 0.14} ${100 - y}h-${w * 0.72}z" fill="${c}"/><rect x="${x - 2}" y="${y - 5}" width="${w + 4}" height="7" rx="2" fill="${c}"/><rect x="${x - 2}" y="${y - 5}" width="${w + 4}" height="7" rx="2" fill="#fff" opacity=".18"/>`;
 const shine = d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>`;
 
+/* Designs that can sit faintly behind a drawn spine's lettering. Each is one repeating tile:
+   [name, width, height, drawing]. Shapes are filled with the design's colour; lines ask for their own width. */
+const dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+const stroke = (d, w) => `<path d="${d}" fill="none" stroke-width="${w}"/>`;
+const star = (x, y, r) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = Math.PI * (i / 5 - 0.5), n = i % 2 ? r * 0.42 : r; return (x + n * Math.cos(a)).toFixed(2) + " " + (y + n * Math.sin(a)).toFixed(2); }).join("L")}z"/>`;
+const heart = (x, y, s) => `<path d="M${x} ${y + s * 0.9}C${x - s * 1.3} ${y} ${x - s * 0.7} ${y - s * 0.9} ${x} ${y - s * 0.25}C${x + s * 0.7} ${y - s * 0.9} ${x + s * 1.3} ${y} ${x} ${y + s * 0.9}z"/>`;
+const flower = (x, y, r) => [0, 1, 2, 3, 4].map(i => dot((x + r * Math.cos(i * 1.2566 - 1.5708)).toFixed(2), (y + r * Math.sin(i * 1.2566 - 1.5708)).toFixed(2), r * 0.55)).join("") + dot(x, y, r * 0.32);
+const SPINE_DESIGNS = {
+  stars: ["Stars", 24, 30, () => star(7, 8, 5) + star(18, 22, 3.5) + dot(19, 6, 0.9) + dot(5, 23, 0.8)],
+  stripes: ["Stripes", 10, 10, () => stroke("M-2 2L2-2M0 10L10 0M8 12L12 8", 2.6)],
+  waves: ["Waves", 20, 10, () => stroke("M0 5Q5 1 10 5T20 5", 1.6)],
+  dots: ["Dots", 12, 12, () => dot(3, 3, 1.7) + dot(9, 9, 1.7)],
+  chevrons: ["Chevrons", 14, 11, () => stroke("M-1 8.9L7 2.5L15 8.9", 1.9)],
+  diamonds: ["Diamonds", 14, 18, () => stroke("M7 0L14 9L7 18L0 9Z", 1) + dot(7, 9, 1.3)],
+  hearts: ["Hearts", 22, 26, () => heart(6, 7, 4.6) + heart(17, 20, 3.4)],
+  flowers: ["Flowers", 24, 28, () => flower(7, 7, 3.4) + flower(18, 21, 2.5)],
+  vines: ["Vines", 22, 34, c => stroke("M11 0C5 9 17 25 11 34", 1) + leaf(7, 8, 2, 4.6, -55, c) + leaf(15, 17, 2, 4.6, 55, c) + leaf(7.5, 27, 2, 4.6, -55, c)],
+  moons: ["Moons", 26, 34, () => `<path d="M10 3a7 7 0 1 0 7 11a6 6 0 0 1-7-11z"/>` + star(20, 26, 3.2) + dot(5, 28, 0.9) + dot(21, 7, 0.9)]
+};
+/* the CSS that lays a design over a spine, or "" for none; k = shelf size */
+function spineDesign(name, color, opacity, k) {
+  if (!Object.hasOwn(SPINE_DESIGNS, name)) return "";
+  const [, w, h, draw] = SPINE_DESIGNS[name];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 4}" height="${h * 4}" viewBox="0 0 ${w} ${h}"><g fill="${color}" stroke="${color}" stroke-width="0" opacity="${opacity}">${draw(color)}</g></svg>`;
+  return `background-image:url("data:image/svg+xml,${encodeURIComponent(svg)}");background-size:${w * k}px ${h * k}px`;
+}
+
 const DECOR = {
   succulent: { name: "Succulent", vw: 60, w: 54, h: 66, c: "#c8714f", draw: c =>
     [-70, -40, 0, 40, 70].map((a, i) => leaf(30 + a * 0.22, 50 + Math.abs(a) * 0.12, 7, 20, a * 0.8, i % 2 ? "#6f9e78" : "#83b38a")).join("") + leaf(30, 55, 6, 13, 0, "#a5cba0") + pot(c, 10, 68, 40) },
