@@ -55,6 +55,9 @@ const PALETTE = ["#7b2d26", "#1f4e5f", "#355e3b", "#5b3a70", "#8a5a1d", "#2f3e66
 const colorOf = b => b.color || PALETTE[hash(b.title) % PALETTE.length];
 const inkOf = b => b.ink || "#f8efdc";
 const lastRead = b => (b.reads || []).filter(Boolean).sort().pop() || "";
+/* Where a book belongs in "Recently read": its latest date, started or finished, so one being read now is up
+   front. A year on its own ("2026") compares as earlier than every full date in that year, 1 January included. */
+const lastDated = b => [...(b.reads || []), ...(b.starts || [])].filter(Boolean).sort().pop() || "";
 const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
 /* [start, finish] for each time through the book */
 const readings = b => (b.reads || []).map((end, i) => [(b.starts || [])[i] || "", end]).filter(([s, e]) => s || e);
@@ -77,7 +80,7 @@ const surname = b => (b.author || "~").split(",")[0].trim().split(" ").pop().toL
 const seriesKey = s => (s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/^(the|a|an) /, "").replace(/ (series|saga)$/, "");
 const seriesNumber = b => { const m = String(b.seriesNo || "").match(/\d+(\.\d+)?/); return m ? Number(m[0]) : 10000; };
 const SORT = {
-  recent: (a, b) => lastRead(b).localeCompare(lastRead(a)) || (b.added || "").localeCompare(a.added || ""),
+  recent: (a, b) => lastDated(b).localeCompare(lastDated(a)) || (b.added || "").localeCompare(a.added || ""),
   title: (a, b) => bare(a.title).localeCompare(bare(b.title)),
   author: (a, b) => surname(a).localeCompare(surname(b)) || seriesKey(a.series).localeCompare(seriesKey(b.series)) ||
     seriesNumber(a) - seriesNumber(b) || bare(a.title).localeCompare(bare(b.title)),
