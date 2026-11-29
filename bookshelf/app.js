@@ -349,11 +349,30 @@ $("share").onclick = async () => {
   catch { prompt("Copy this link:", PUBLIC_URL); }
 };
 
+const IMAGES = CFG.images;
+/* Ask GitHub which data is newest and read exactly that. If it will not say (it limits how often one visitor may
+   ask), use the ordinary address, which can be a few minutes behind. */
+async function newest() {
+  if (CFG.latest) {
+    try {
+      const ref = await fetch(CFG.latest, { cache: "no-cache" });
+      if (ref.ok) {
+        const base = CFG.raw + (await ref.json()).object.sha + "/";
+        const r = await fetch(base + "library.json");
+        if (r.ok) return [await r.json(), base + "images/"];
+      }
+    } catch {}
+  }
+  const r = await fetch(CFG.data, { cache: "no-cache" });
+  if (!r.ok) throw new Error(r.status);
+  return [await r.json(), IMAGES];
+}
+
 async function loadView() {
   try {
-    const r = await fetch(CFG.data, { cache: "no-cache" });
-    if (!r.ok) throw new Error(r.status);
-    App.lib = await r.json();
+    const [lib, images] = await newest();
+    App.lib = lib;
+    CFG.images = images;
     render();
   } catch {
     $("shelves").replaceChildren(el("p.empty", null, "The shelf could not be loaded. Please try again in a few minutes."));
