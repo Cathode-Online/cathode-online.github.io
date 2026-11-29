@@ -79,6 +79,15 @@ const surname = b => (b.author || "~").split(",")[0].trim().split(" ").pop().toL
 /* "The Empyrean", "empyrean" and "Empyrean Series" are one series; "#2" and "Book 2" are number 2 */
 const seriesKey = s => (s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/^(the|a|an) /, "").replace(/ (series|saga)$/, "");
 const seriesNumber = b => { const m = String(b.seriesNo || "").match(/\d+(\.\d+)?/); return m ? Number(m[0]) : 10000; };
+/* every series on the shelf, once each, under its shortest spelling, in alphabetical order */
+function seriesNames(books) {
+  const names = new Map();
+  for (const b of books) {
+    const key = seriesKey(b.series);
+    if (key && (!names.has(key) || b.series.length < names.get(key).length)) names.set(key, b.series);
+  }
+  return [...names.values()].sort((x, y) => bare(x).localeCompare(bare(y)));
+}
 const SORT = {
   recent: (a, b) => lastDated(b).localeCompare(lastDated(a)) || (b.added || "").localeCompare(a.added || ""),
   title: (a, b) => bare(a.title).localeCompare(bare(b.title)),
@@ -175,12 +184,7 @@ function render() {
   $("v-spines").setAttribute("aria-pressed", view === "spines");
   $("v-covers").setAttribute("aria-pressed", view === "covers");
   fillFilter($("f-year"), "Any year", [...new Set(lib.books.flatMap(b => (b.reads || []).filter(Boolean).map(r => r.slice(0, 4))))].sort().reverse());
-  const names = new Map(); // one entry per series, under its shortest spelling
-  for (const b of lib.books) {
-    const key = seriesKey(b.series);
-    if (key && (!names.has(key) || b.series.length < names.get(key).length)) names.set(key, b.series);
-  }
-  fillFilter($("f-series"), "Any series", [...names.values()].sort());
+  fillFilter($("f-series"), "Any series", seriesNames(lib.books));
   const year = $("f-year").value, stars_ = $("f-rating").value, series = $("f-series").value;
   const filtered = !!(year || stars_ || series);
   $("filter").textContent = filtered ? "Filter •" : "Filter";

@@ -130,6 +130,11 @@ label select{width:100%}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .read{display:flex;gap:8px;margin:6px 0}
 .read input{flex:1;min-width:0}
+.series{margin-top:10px;font-size:.85rem}
+.series input{margin-top:3px}
+.series-pick{display:flex;gap:8px;margin-top:3px}
+.series-pick button{flex:none;font-size:16px}
+.series-pick select{flex:1;min-width:0;justify-content:flex-start}
 .preview{display:flex;gap:12px;align-items:flex-end;margin-top:6px}
 .preview .face{width:90px}
 .preview .book{pointer-events:none}
