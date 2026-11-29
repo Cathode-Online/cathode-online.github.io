@@ -122,7 +122,9 @@ function fitSpines(root = document) {
         name.style.fontSize = size + "px";
         name.style.whiteSpace = wrap ? "normal" : "nowrap";
         const text = range.getBoundingClientRect();
-        return text.height <= name.clientHeight - 8 && text.width <= w - 3;
+        // the bookcase may be zoomed: bring the measurement back to layout pixels
+        const z = spine.getBoundingClientRect().height / spine.offsetHeight || 1;
+        return text.height / z <= name.clientHeight - 8 && text.width / z <= w - 3;
       };
       /* the largest size from 6px up that fits, or 0 */
       const largest = wrap => {
@@ -156,6 +158,7 @@ function coverFace(b) {
 }
 const coverNode = b => el("button.book.cover", { type: "button", "aria-label": b.title + (unfinished(b) ? ", bookmarked" : ""), onclick: () => openBook(b) }, coverFace(b), bookmark(b));
 
+const SHELF = 340, MAX_ZOOM = 1.5; // width of one shelf in layout pixels; largest enlargement on big screens
 function render() {
   const lib = App.lib, q = $("find").value.trim().toLowerCase();
   const title = lib.settings.title || "My Bookshelf";
@@ -188,12 +191,17 @@ function render() {
   const main = $("shelves");
   main.className = view;
   main.style.setProperty("--k", scale());
+  /* Every screen arranges the same bookcase, then enlarges or shrinks it as a whole, so each book and
+     decoration stands in the same place on every phone and computer. */
+  App.zoom = Math.min(MAX_ZOOM, (document.documentElement.clientWidth - 8) / (SHELF + 38));
+  main.style.zoom = App.zoom;
   main.replaceChildren();
-  const width = Math.max(260, main.clientWidth - 28);
+  const width = SHELF;
   const spines = view === "spines";
   const rows = [[]];
   let used = 0;
-  const per = Math.max(scale() > 1 ? 2 : 3, Math.floor((width + 12) / (112 * scale())));
+  const per = scale() > 1 ? 2 : 3;
+  main.style.setProperty("--ch", Math.floor((width - (per - 1) * 12) / per * 1.5) + "px");
   /* decorations appear among the spines only, and not while searching or filtering */
   const items = spines && !App.narrowed ? withDecor(books, lib.decor || []) : books.map(b => ({ b }));
   for (const item of items) {
@@ -319,4 +327,7 @@ addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() =>
 if (CFG.mode === "edit") {
   const load = src => new Promise((ok, no) => document.head.append(el("script", { src, onload: ok, onerror: no })));
   load("crop.js").then(() => load("arrange.js")).then(() => load("edit.js"));
-} else loadView();
+} else {
+  loadView();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadView(); });
+}
