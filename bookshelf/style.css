@@ -192,6 +192,13 @@ dialog.crop p{text-align:center;font-size:.85rem}
 .handle{position:absolute;width:48px;height:48px;margin:-24px;border-radius:50%;border:3px solid #ffd27a;background:#ffd27a33;touch-action:none}
 .loupe{position:absolute;top:0;left:0;width:120px;height:120px;border:2px solid #ffd27a;border-radius:50%;background:#000;pointer-events:none}
 dialog.crop .actions{justify-content:center;margin:0}
+/* choosing the spine's picture */
+.art-frame{overflow:hidden;cursor:move;-webkit-user-select:none;user-select:none}
+.art-frame img{display:block;pointer-events:none}
+.art-frame .window{position:absolute;border:2px solid #ffd27a;box-shadow:0 0 0 2000px #000a}
+dialog.crop .zoom{display:flex;gap:10px;align-items:center;justify-content:center;font-size:.85rem}
+.zoom input{flex:1;max-width:320px;accent-color:#ffd27a}
+.sample{flex:none;height:104px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;padding-top:8px} /* the top of the spine */
 @media(prefers-reduced-motion:reduce){.book{transition:none}}
 
 /* textures-start (written by textures.py) */

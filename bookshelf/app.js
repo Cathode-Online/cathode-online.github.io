@@ -106,6 +106,9 @@ function spineSize(b) {
   return [Math.round(w * scale()), Math.round(h * scale())];
 }
 
+/* the chosen window onto the cover; without one the stylesheet's usual view applies */
+const artView = a => a ? `;background-size:${100 / Number(a.z)}% auto;background-position:${Number(a.x)}% ${Number(a.y)}%` : "";
+
 function spineNode(b) {
   const [w, h] = spineSize(b);
   const attrs = { type: "button", title: b.title, "aria-label": b.title + (b.author ? " by " + b.author : "") + (unfinished(b) ? ", bookmarked" : ""), onclick: () => { if (!App.arranging) openBook(b); }, "data-book": b.id };
@@ -114,7 +117,7 @@ function spineNode(b) {
   const by = (b.author || "").split(",")[0].trim().split(" ").pop();
   const artH = b.cover ? Math.round(h * 0.2) : 0;
   return el("button.book.drawn.s" + style, { ...attrs, style: `width:${w}px;height:${h}px;--c:${colorOf(b)};--ink:${inkOf(b)}` },
-    artH ? el("span.art", { style: `height:${artH}px;background-image:url("${imageUrl(b.cover)}")` }) : el("span.band"),
+    artH ? el("span.art", { style: `height:${artH}px;background-image:url("${imageUrl(b.cover)}")${artView(b.artCrop)}` }) : el("span.band"),
     el("span.name", null, b.title),
     el("span.by", null, by),
     b.seriesNo ? el("span.num", null, b.seriesNo) : null, bookmark(b));
