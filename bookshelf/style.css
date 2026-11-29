@@ -57,9 +57,11 @@ body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weigh
 .nocover b{font:700 1rem/1.15 'Cormorant Garamond',serif;overflow-wrap:anywhere}
 .nocover i{font-size:.7rem}
 
-/* a ribbon marker poking out of an unfinished book */
-.book.drawn .bookmark,.book.photo .bookmark,.book.cover .bookmark{position:absolute;z-index:1;width:10px;height:34px;top:-17px;right:22%;background:linear-gradient(90deg,#e0453a,#b3231b);clip-path:polygon(0 0,50% 7px,100% 0,100% 100%,0 100%);pointer-events:none}
-.book.cover .bookmark{width:14px;height:40px;top:-9px;right:16%}
+/* A leather bookmark with a tassel, standing up out of an unfinished book. It sits wholly above the book's top
+   edge and darkens where it meets it, so it reads as tucked between the pages. */
+.book.drawn .bookmark,.book.photo .bookmark,.book.cover .bookmark{position:absolute;bottom:calc(100% - 1px);left:50%;width:calc(26px * var(--k,1));height:calc(40px * var(--k,1));margin-left:calc(-11px * var(--k,1));pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 40'><linearGradient id='l'><stop stop-color='%238e2a22'/><stop offset='.45' stop-color='%23c44d3d'/><stop offset='1' stop-color='%237c211b'/></linearGradient><linearGradient id='s' x2='0' y2='1'><stop offset='.6' stop-opacity='0'/><stop offset='1' stop-opacity='.7'/></linearGradient><g transform='rotate(-4 10 40)'><path d='M4 42V8q0-5 5-5h4q5 0 5 5v34z' fill='url(%23l)'/><path d='M5.8 42V9q0-3.5 3.7-3.5h3q3.7 0 3.7 3.5v33' fill='none' stroke='%23e8c675' stroke-width='.7' stroke-dasharray='1.6 1.1'/><circle cx='11' cy='10' r='1.7' fill='%232b1a14' stroke='%23e8c675' stroke-width='.9'/><path d='M11 18l2.6 4-2.6 4-2.6-4z' fill='%23e8c675'/><path d='M11 20.2l1.2 1.8-1.2 1.8-1.2-1.8z' fill='%238e2a22'/><path d='M4 42V8q0-5 5-5h4q5 0 5 5v34z' fill='url(%23s)'/></g><path d='M9 10C10 1 22 1 21.5 17' fill='none' stroke='%23d9ad5f' stroke-width='1'/><path d='M20 18h3l1.6 12q-3.1 1.8-6.2 0z' fill='%23e8c675'/><path d='M20.7 20l-.8 10M21.5 20v11M22.3 20l.8 10' stroke='%23a67c30' stroke-width='.45'/><circle cx='21.5' cy='18' r='2' fill='%23c9a04e'/></svg>") no-repeat center bottom/contain;filter:drop-shadow(1px 1px 1.5px #0007)}
+.book.cover .bookmark{left:auto;right:14%;width:24px;height:37px;margin:0}
+.row:has(.bookmark){padding-top:calc(26px * var(--k,1))} /* room for the marker below the shelf above */
 .book.drawn:has(.bookmark),.book.photo:has(.bookmark){overflow:visible}
 .drawn .art{border-radius:3px 3px 0 0}
 .photo img{border-radius:inherit}
