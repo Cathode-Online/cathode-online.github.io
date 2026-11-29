@@ -280,6 +280,7 @@ function pinToShelves(books, decor, sort) {
 function decorNode(d, fit = 1) {
   const node = el("div.decor", { title: DECOR[d.kind].name }, decorArt(d, scale() * fit));
   node.dataset.decor = d.id;
+  if (DECOR[d.kind].bookend) node.classList.add(d.flip ? "end-left" : "end-right"); // sits close against the books
   if (App.arranging && App.selected === d.id) node.classList.add("selected");
   return node;
 }

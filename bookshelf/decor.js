@@ -31,8 +31,19 @@ const DECOR = {
     `<path d="M10 10h22q0 26-9 40 9 14 9 40H10q0-26 9-40-9-14-9-40z" fill="#dff0f5" opacity=".75"/><path d="M14 26h14q-3 14-7 20-4-6-7-20zM12 89q2-17 9-22 7 5 9 22z" fill="#d9b25f"/><path d="M21 46v28" stroke="#d9b25f" stroke-width="1"/><g fill="${c}"><rect x="3" y="2" width="36" height="9" rx="2"/><rect x="3" y="90" width="36" height="10" rx="2"/><rect x="4" y="10" width="3" height="80"/><rect x="35" y="10" width="3" height="80"/></g>` },
   clock: { name: "Mantel clock", vw: 70, w: 70, h: 80, c: "#6b3f22", draw: c =>
     `<path d="M7 94V46a28 38 0 0 1 56 0v48z" fill="${c}"/><rect x="2" y="90" width="66" height="10" rx="2" fill="${c}"/><circle cx="35" cy="48" r="23" fill="#f7efdc" stroke="#d9ad5f" stroke-width="4"/><path d="M35 48V32M35 48l12 7" stroke="#2d1d14" stroke-width="2.5" stroke-linecap="round"/><g fill="#2d1d14"><circle cx="35" cy="30" r="1.5"/><circle cx="53" cy="48" r="1.5"/><circle cx="35" cy="66" r="1.5"/><circle cx="17" cy="48" r="1.5"/></g><rect x="14" y="78" width="42" height="3" fill="#d9ad5f"/>` },
-  bookends: { name: "Bookend", vw: 40, w: 40, h: 84, c: "#4b5158", draw: c =>
-    `<path d="M6 8h9v84h23v8H6z" fill="${c}"/><circle cx="26" cy="80" r="12" fill="#d9ad5f"/><circle cx="26" cy="80" r="5" fill="${c}"/>` + shine("M10 14v70") },
+  /* bookends are drawn with the flat side on the left (the right-hand end of a row); flipped, they hold the left end */
+  bookends: { name: "Metal bookend", short: "Metal", bookend: true, vw: 40, w: 40, h: 84, c: "#4b5158", draw: c =>
+    `<path d="M2 8h9v84h25v8H2z" fill="${c}"/><circle cx="23" cy="80" r="12" fill="#d9ad5f"/><circle cx="23" cy="80" r="5" fill="${c}"/>` + shine("M6 14v70") },
+  "bookend-wood": { name: "Wooden wedge", short: "Wedge", bookend: true, vw: 52, w: 52, h: 82, c: "#8a5a33", draw: c =>
+    `<path d="M2 14h13q4 44 35 80v6H2z" fill="${c}"/><path d="M9 20q3 40 24 74M6 38q2 32 15 56M5 62q1 18 8 32" stroke="#000" stroke-opacity=".28" fill="none" stroke-width="1.4"/><path d="M2 14h5v86H2z" fill="#fff" opacity=".16"/>` },
+  "bookend-sphere": { name: "Stone sphere", short: "Sphere", bookend: true, vw: 52, w: 52, h: 88, c: "#d9d4cc", draw: c =>
+    `<rect x="2" y="8" width="12" height="92" rx="1" fill="${c}"/><rect x="2" y="90" width="48" height="10" rx="1" fill="${c}"/><circle cx="31" cy="72" r="18" fill="${c}"/><circle cx="31" cy="72" r="18" fill="#000" opacity=".12"/><circle cx="25" cy="66" r="6" fill="#fff" opacity=".45"/>` +
+    `<path d="M4 20q8 14 2 30t5 34M14 94q10 4 18 0t14 3M24 84q4-12 18-14" stroke="#000" stroke-opacity=".25" fill="none" stroke-width="1"/>` },
+  "bookend-cat": { name: "Cat bookend", short: "Cat", bookend: true, vw: 58, w: 56, h: 92, c: "#2d2a2c", draw: c =>
+    `<path d="M2 6h8v88h46v6H2z" fill="#8f7440"/><path d="M10 94V62q0-16 12-22l-2-20 10 9q5-2 10 0l9-9-1 20q3 11-6 18 12 14 10 36z" fill="${c}"/><path d="M40 92q14 2 13-14" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>` +
+    `<g fill="#e9c35a"><ellipse cx="29" cy="41" rx="2.6" ry="3.4"/><ellipse cx="41" cy="41" rx="2.6" ry="3.4"/></g><path d="M33 48h4l-2 3z" fill="#d98c8c"/>` },
+  "bookend-scroll": { name: "Iron scroll", short: "Scroll", bookend: true, vw: 52, w: 52, h: 90, c: "#7b8090", draw: c =>
+    `<g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"><path d="M7 22C34 14 52 40 40 54C30 65 16 55 22 46C26 40 35 43 32 49"/><path d="M7 92C34 98 52 78 42 66C34 58 22 64 26 72C29 77 37 75 35 70"/></g><rect x="2" y="6" width="8" height="94" rx="2" fill="${c}"/><rect x="2" y="93" width="46" height="7" rx="2" fill="${c}"/>` + shine("M5 12v76") },
   "frame-wood": { name: "Wood frame", frame: true, c: "#8a5a33" },
   "frame-gold": { name: "Gold frame", frame: true, c: "#c9a14a" },
   "frame-oval": { name: "Oval frame", frame: true, oval: true, c: "#b08a45" }
@@ -60,5 +71,6 @@ function decorArt(d, k) {
   const span = el("span.art-svg", { style: `width:${w}px;height:${h}px` });
   // only the drawing text above and a checked colour go in here
   span.innerHTML = `<svg viewBox="0 0 ${t.vw} 100" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${t.draw(decorColor(d))}</svg>`;
+  if (d.flip) span.style.transform = "scaleX(-1)";
   return span;
 }
