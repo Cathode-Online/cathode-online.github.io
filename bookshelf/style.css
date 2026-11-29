@@ -150,8 +150,8 @@ label select{width:100%}
 .covers .cover .nocover{width:calc(var(--ch) * 2 / 3);height:var(--ch)}
 
 /* decorations */
-.decor.end-left{margin-right:-1px}
-.decor.end-right{margin-left:-1px}
+.decor.end-left{margin-right:-2px} /* cancels the row's gap */
+.decor.end-right{margin-left:-2px}
 .decor{flex:none;display:flex;align-items:flex-end;margin:0 3px;position:relative;filter:drop-shadow(3px 0 3px #0006)}
 .art-svg{display:block}
 .art-svg svg{display:block}
