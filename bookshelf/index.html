@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2b1a14">
+<title>My Bookshelf</title>
+<script>if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/")</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Oswald:wght@500&family=Lora:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 id="title">My Bookshelf</h1>
+  <p id="count"></p>
+  <div id="tools" hidden>
+    <div class="toggle" role="group" aria-label="View">
+      <button id="v-spines" type="button">Spines</button>
+      <button id="v-covers" type="button">Covers</button>
+    </div>
+    <select id="sort" aria-label="Sort">
+      <option value="recent">Recently read</option>
+      <option value="title">Title</option>
+      <option value="author">Author &amp; series</option>
+      <option value="rating">Rating</option>
+    </select>
+    <input id="find" type="search" placeholder="Find a book" aria-label="Find a book">
+  </div>
+</header>
+<main id="shelves" aria-live="polite"></main>
+<dialog id="sheet"></dialog>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

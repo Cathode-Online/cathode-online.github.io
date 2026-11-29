@@ -1,0 +1,110 @@
+:root{--bg:#2b1a14;--panel:#3a241a;--cream:#f6ecd9;--ink:#2d1d14;--gold:#d9ad5f;--muted:#c4ab8c;--accent:#7b2d26}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#4a2f21,var(--bg) 60%) var(--bg);color:var(--cream);font:16px/1.5 Lora,Georgia,serif;padding-bottom:96px}
+header{max-width:900px;margin:auto;padding:22px 16px 10px;text-align:center}
+h1{font:700 2.3rem/1.1 'Cormorant Garamond',Georgia,serif;margin:0;color:var(--gold);overflow-wrap:anywhere}
+#count{margin:2px 0 14px;color:var(--muted);font-size:.9rem}
+#tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button,input,select,textarea{font:inherit;font-size:16px}
+button,select,.btn{min-height:42px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:inherit;padding:6px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+select option{color:var(--ink);background:var(--cream)}
+input,textarea,select{max-width:100%}
+input,textarea{background:#fffaf0;color:var(--ink);border:1px solid #b99b72;border-radius:8px;padding:9px 10px;width:100%}
+#find{flex:1 1 100%;max-width:420px}
+.toggle{display:flex}
+.toggle button{border-radius:0}
+.toggle button:first-child{border-radius:8px 0 0 8px}
+.toggle button:last-child{border-radius:0 8px 8px 0}
+.toggle button[aria-pressed=true],button.primary{background:var(--gold);color:var(--ink);font-weight:600}
+:focus-visible{outline:3px solid #fff3;outline-offset:2px}
+
+/* bookcase */
+main{max-width:900px;margin:12px auto;padding:20px 0 6px;background:linear-gradient(90deg,#1d100b,#2f1d14 12%,#2a1a12 88%,#1d100b);border:solid #6e4527;border-width:12px 10px;box-shadow:0 14px 30px #0008}
+@media(max-width:600px){main{border-width:8px 5px;margin:12px 4px}}
+.shelf{margin-bottom:22px}
+.row{display:flex;align-items:flex-end;gap:2px;min-height:206px;padding:0 14px}
+.covers .row{display:grid;gap:12px;min-height:160px;align-items:end}
+.plank{height:17px;background:linear-gradient(#c08a55,#93603a 35%,#5b381f);box-shadow:0 10px 14px #0009;border-top:1px solid #e0b27c}
+.empty{text-align:center;color:var(--muted);padding:0 16px}
+.book{flex:none;border:0;padding:0;min-height:0;background:none;position:relative;transition:transform .15s}
+.book:hover,.book:focus-visible{transform:translateY(-7px)}
+
+.drawn{flex-direction:column;justify-content:flex-start;background:var(--c);color:var(--ink);border-radius:3px 3px 1px 1px;overflow:hidden;box-shadow:inset 5px 0 7px #ffffff1f,inset -7px 0 9px #0006,1px 0 3px #0008}
+.art{width:100%;flex:none;background-size:cover;background-position:left center;border-bottom:2px solid var(--ink)}
+.band{width:100%;height:15px;flex:none;border-bottom:3px double var(--ink)}
+.name{writing-mode:vertical-rl;flex:1;min-height:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:7px 0;line-height:1.1;font-weight:600;text-align:center}
+.name.two{white-space:normal}
+.s1 .name{font-family:Oswald,Impact,sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+.s2 .name{font-family:Lora,Georgia,serif}
+.s0 .name,.s3 .name{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
+.by{flex:none;width:100%;overflow:hidden;white-space:nowrap;font:500 8px/1.2 Oswald,sans-serif;text-transform:uppercase;text-align:center;padding:4px 1px 6px;border-top:1px solid var(--ink)}
+.s3 .by,.s0 .by{border-top-width:3px;border-top-style:double}
+.num{flex:none;font:500 9px/1 Oswald,sans-serif;margin-bottom:5px}
+.photo{overflow:hidden;border-radius:2px;box-shadow:1px 0 3px #000a}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+
+.cover{width:100%;aspect-ratio:2/3;display:flex;align-items:flex-end}
+.cover img{width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(3px 0 4px #000a)}
+.nocover{display:flex;flex-direction:column;justify-content:space-between;width:100%;height:100%;padding:10px 6px;background:var(--c);color:var(--ink);border-radius:2px 4px 4px 2px;box-shadow:inset 6px 0 8px #0005;overflow:hidden;text-align:center;line-height:1.2}
+.nocover b{font:700 1rem/1.15 'Cormorant Garamond',serif;overflow-wrap:anywhere}
+.nocover i{font-size:.7rem}
+
+/* sheets */
+dialog{color:var(--ink);background:var(--cream);border:0;border-radius:16px 16px 0 0;margin:auto auto 0;width:min(560px,100%);max-width:100%;max-height:92dvh;padding:18px 16px calc(24px + env(safe-area-inset-bottom));overflow:auto}
+dialog::backdrop{background:#000a}
+dialog button,dialog .btn{border-color:#8a6537}
+dialog h2{font:700 1.6rem/1.15 'Cormorant Garamond',serif;margin:0 0 6px;overflow-wrap:anywhere}
+dialog h3{font-size:.95rem;margin:16px 0 4px;color:var(--accent)}
+dialog p{margin:4px 0}
+.close{float:right;border:0!important;font-size:26px;padding:0 10px;margin:-8px -8px 0 8px}
+.detail{display:flex;gap:14px;margin-bottom:8px}
+.face{width:112px;flex:none;aspect-ratio:2/3;color:var(--cream)}
+.face img{width:100%;height:100%;object-fit:contain;object-position:top}
+.stars{color:#a8741c;font-size:1.25rem;letter-spacing:2px}
+.meta{font-size:.85rem;opacity:.75}
+.notes{white-space:pre-wrap;overflow-wrap:anywhere}
+.badge{display:inline-block;background:var(--accent);color:var(--cream);border-radius:6px;padding:2px 10px;margin:10px 8px 10px 0!important;font-size:.85rem}
+ul{margin:0;padding-left:20px}
+
+/* editing */
+.fab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2;box-shadow:0 6px 16px #000a}
+.fab.add{right:16px;background:var(--gold);color:var(--ink);font-weight:600;border-radius:28px;min-height:56px;padding:0 22px}
+.fab.menu{left:16px;background:var(--panel);border-radius:28px;min-height:56px}
+form label{display:block;margin:10px 0 0;font-size:.85rem}
+form label input,form label select,form label textarea{margin-top:3px}
+label select{width:100%}
+.check{display:flex;gap:10px;align-items:center;font-size:1rem;margin-top:16px}
+.check input{width:22px;height:22px;margin:0;flex:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rate button{border:0!important;padding:0;min-width:44px;font-size:30px;color:#a8741c}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.read{display:flex;gap:8px;margin:6px 0}
+.read input{flex:1;min-width:0}
+.preview{display:flex;gap:12px;align-items:flex-end;margin-top:6px}
+.preview .face{width:90px}
+.preview .book{pointer-events:none}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.pick button{padding:0;border:0!important;aspect-ratio:2/3;overflow:hidden}
+.pick img{width:100%;height:100%;object-fit:contain}
+.results button{display:flex;gap:12px;width:100%;justify-content:flex-start;text-align:left;margin:8px 0;padding:8px;line-height:1.3}
+.results img,.results .ph{width:46px;height:68px;object-fit:cover;flex:none;background:#d8c6a4}
+.msg{color:var(--accent);min-height:1.4em}
+.savebar{position:sticky;bottom:-24px;background:var(--cream);padding:10px 0;display:flex;gap:8px;border-top:1px solid #d8c6a4;margin-top:18px}
+.savebar .primary{flex:1}
+.auth{max-width:340px;margin:0 auto;padding:0 20px 20px;text-align:center}
+.auth input{margin:6px 0}
+
+/* photo cropping */
+dialog.crop{width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;background:#140c08;color:var(--cream);padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+dialog.crop:not([open]){display:none}
+dialog.crop button{border-color:var(--gold)}
+dialog.crop p{text-align:center;font-size:.85rem}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.frame{position:relative;touch-action:none}
+.frame canvas{display:block}
+.frame svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.handle{position:absolute;width:48px;height:48px;margin:-24px;border-radius:50%;border:3px solid #ffd27a;background:#ffd27a33;touch-action:none}
+.loupe{position:absolute;top:0;left:0;width:120px;height:120px;border:2px solid #ffd27a;border-radius:50%;background:#000;pointer-events:none}
+dialog.crop .actions{justify-content:center;margin:0}
+@media(prefers-reduced-motion:reduce){.book{transition:none}}

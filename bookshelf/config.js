@@ -1,0 +1,1 @@
+window.BOOKSHELF={"mode": "view", "data": "https://raw.githubusercontent.com/Cathode-Online/cathode-online.github.io/bookshelf-data/library.json", "images": "https://raw.githubusercontent.com/Cathode-Online/cathode-online.github.io/bookshelf-data/images/"};
