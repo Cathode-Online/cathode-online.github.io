@@ -118,6 +118,7 @@ function openBook(b) {
         el("p.meta", null, [b.year && "Published " + b.year, b.pages && b.pages + " pages"].filter(Boolean).join(" · ")))),
     reads.length ? el("div", null, el("h3", null, reads.length > 1 ? `Read ${reads.length} times` : "Read"), el("ul", null, reads.map(r => el("li", null, prettyDate(r))))) : null,
     b.notes ? el("div", null, el("h3", null, "Notes"), el("p.notes", null, b.notes)) : null,
+    b.google ? el("p.meta", null, el("a", { href: "https://books.google.com/books?id=" + encodeURIComponent(b.google), target: "_blank", rel: "noopener" }, "View on Google Books")) : null,
     b.hidden ? el("p.badge", null, "Hidden from the public page") : null,
     App.editor ? el("button.primary", { type: "button", onclick: () => App.editor(b) }, "Edit") : null];
   d.oncancel = null;
