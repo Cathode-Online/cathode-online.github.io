@@ -29,6 +29,8 @@ function applyLook(s) {
     "--text": textOn(c.page), "--wall-text": textOn(c.wall), "--title-font": TITLE_FONTS[s.titleFont] || TITLE_FONTS.classic };
   for (const [k, v] of Object.entries(vars)) root.setProperty(k, v);
   document.body.dataset.spines = s.spineStyle || "mixed";
+  document.body.dataset.wood = s.woodTexture || "smooth";
+  document.body.dataset.wall = s.wallTexture || "smooth";
   document.querySelector("meta[name=theme-color]").content = c.page;
 }
 
