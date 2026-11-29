@@ -3,7 +3,34 @@
 const CFG = window.BOOKSHELF;
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-const App = { lib: { settings: {}, books: [] }, view: store.get("view") || "spines", editor: null };
+const App = { lib: { settings: {}, books: [] }, view: store.get("view"), editor: null };
+
+/* ---------- appearance ---------- */
+const THEMES = {
+  oak: { name: "Classic oak", page: "#2b1a14", wall: "#2a1a12", wood: "#93603a", title: "#d9ad5f" },
+  walnut: { name: "Dark walnut", page: "#17100d", wall: "#140d0a", wood: "#4a2d1f", title: "#c89b6a" },
+  white: { name: "White", page: "#efece6", wall: "#fbfaf7", wood: "#e2dacb", title: "#5a4632" },
+  pastel: { name: "Pastel", page: "#f7e3e8", wall: "#fdf4f6", wood: "#d6b3c4", title: "#7a3f5c" },
+  midnight: { name: "Midnight", page: "#0d1220", wall: "#131a2c", wood: "#34466e", title: "#a8c6ff" }
+};
+const TITLE_FONTS = { classic: "'Cormorant Garamond',Georgia,serif", modern: "Oswald,Impact,sans-serif", bookish: "Lora,Georgia,serif", handwritten: "Caveat,cursive" };
+const SIZES = { s: 0.85, m: 1, l: 1.18 };
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const textOn = hex => contrast(hex, "#2d1d14") > contrast(hex, "#fbf3e2") ? "#2d1d14" : "#fbf3e2";
+const colorsFor = s => ({ ...(THEMES[s.theme] || THEMES.oak), ...(s.colors || {}) });
+const scale = () => SIZES[App.lib.settings.bookSize] || 1;
+function applyLook(s) {
+  const c = colorsFor(s), root = document.documentElement.style;
+  const vars = { "--bg": c.page, "--wall": c.wall, "--wood": c.wood, "--gold": c.title, "--on-gold": textOn(c.title),
+    "--text": textOn(c.page), "--wall-text": textOn(c.wall), "--title-font": TITLE_FONTS[s.titleFont] || TITLE_FONTS.classic };
+  for (const [k, v] of Object.entries(vars)) root.setProperty(k, v);
+  document.body.dataset.spines = s.spineStyle || "mixed";
+  document.querySelector("meta[name=theme-color]").content = c.page;
+}
 
 /* el("div.cls", {attrs}, child, ...) — text is always inserted as text, never as HTML */
 function el(spec, attrs, ...kids) {
@@ -45,8 +72,8 @@ const SORT = {
 
 function spineSize(b) {
   const h = ({ pocket: 156, paperback: 178, hardcover: 196 }[b.format] || 178) + (hash(b.title) % 9) - 4;
-  if (b.spine && b.spineRatio) return [Math.round(Math.max(18, Math.min(90, h * b.spineRatio))), h];
-  return [Math.round(Math.max(27, Math.min(64, (b.pages || 320) * 0.09))), h];
+  const w = b.spine && b.spineRatio ? Math.max(18, Math.min(90, h * b.spineRatio)) : Math.max(27, Math.min(64, (b.pages || 320) * 0.09));
+  return [Math.round(w * scale()), Math.round(h * scale())];
 }
 
 function spineNode(b) {
@@ -77,19 +104,34 @@ function render() {
   const title = lib.settings.title || "My Bookshelf";
   $("title").textContent = title;
   document.title = title;
-  $("v-spines").setAttribute("aria-pressed", App.view === "spines");
-  $("v-covers").setAttribute("aria-pressed", App.view === "covers");
-  const books = lib.books.filter(b => !q || [b.title, b.author, b.series].join(" ").toLowerCase().includes(q)).sort(SORT[$("sort").value]);
-  $("count").textContent = lib.books.length === 1 ? "1 book" : lib.books.length + " books";
+  const s = lib.settings, view = App.view || s.view || "spines";
+  if (!store.get("sort")) $("sort").value = s.sort || "recent";
+  applyLook(s);
+  $("v-spines").setAttribute("aria-pressed", view === "spines");
+  $("v-covers").setAttribute("aria-pressed", view === "covers");
+  fillFilter($("f-year"), "Any year", [...new Set(lib.books.flatMap(b => (b.reads || []).filter(Boolean).map(r => r.slice(0, 4))))].sort().reverse());
+  fillFilter($("f-series"), "Any series", [...new Set(lib.books.map(b => b.series).filter(Boolean))].sort());
+  const year = $("f-year").value, stars_ = $("f-rating").value, series = $("f-series").value;
+  const filtered = !!(year || stars_ || series);
+  $("filter").textContent = filtered ? "Filter •" : "Filter";
+  App.narrowed = filtered || !!q;
+  const books = lib.books.filter(b =>
+    (!q || [b.title, b.author, b.series].join(" ").toLowerCase().includes(q)) &&
+    (!year || (b.reads || []).some(r => r.startsWith(year))) &&
+    (!stars_ || (stars_ === "0" ? !b.rating : (b.rating || 0) >= Number(stars_))) &&
+    (!series || b.series === series)).sort(SORT[$("sort").value]);
+  const total = lib.books.length === 1 ? "1 book" : lib.books.length + " books";
+  $("count").textContent = App.narrowed ? books.length + " of " + total : total;
   $("tools").hidden = false;
   const main = $("shelves");
-  main.className = App.view;
+  main.className = view;
+  main.style.setProperty("--k", scale());
   main.replaceChildren();
   const width = Math.max(260, main.clientWidth - 28);
-  const spines = App.view === "spines";
+  const spines = view === "spines";
   const rows = [[]];
   let used = 0;
-  const per = Math.max(3, Math.floor((width + 12) / 112));
+  const per = Math.max(scale() > 1 ? 2 : 3, Math.floor((width + 12) / (112 * scale())));
   for (const b of books) {
     const w = spines ? spineSize(b)[0] + 2 : 0;
     const row = rows[rows.length - 1];
@@ -101,6 +143,35 @@ function render() {
   while (rows.length < 3) rows.push([]);
   for (const row of rows)
     main.append(el("section.shelf", null, el("div.row", { style: spines ? "" : `grid-template-columns:repeat(${per},1fr)` }, row.map(spines ? spineNode : coverNode)), el("div.plank")));
+}
+
+function fillFilter(select, any, values) {
+  const chosen = select.value;
+  select.replaceChildren(el("option", { value: "" }, any), ...values.map(v => el("option", { value: v }, v)));
+  select.value = values.includes(chosen) ? chosen : "";
+}
+
+function openStats() {
+  const books = App.lib.books, perYear = {};
+  let undated = 0;
+  for (const b of books) for (const r of (b.reads || []).filter(Boolean)) perYear[r.slice(0, 4)] = (perYear[r.slice(0, 4)] || 0) + 1;
+  for (const b of books) if (!(b.reads || []).some(Boolean)) undated++;
+  const pages = books.reduce((n, b) => n + (b.pages || 0), 0), noPages = books.filter(b => !b.pages).length;
+  const rated = books.filter(b => b.rating);
+  const row = (label, value) => el("tr", null, el("th", { scope: "row" }, label), el("td", null, String(value)));
+  const d = $("sheet");
+  d.oncancel = null;
+  d.className = "";
+  d.replaceChildren(
+    el("button.close", { type: "button", "aria-label": "Close", onclick: () => d.close() }, "×"),
+    el("h2", null, "Stats"),
+    el("table.stats", null,
+      row("Books", books.length),
+      row("Pages in these books", pages.toLocaleString() + (noPages ? ` (${noPages} without a page count)` : "")),
+      row("Average rating", rated.length ? (rated.reduce((n, b) => n + b.rating, 0) / rated.length).toFixed(1) + " ★" : "none yet")),
+    el("h3", null, "Books read each year"),
+    el("table.stats", null, Object.keys(perYear).sort().reverse().map(y => row(y, perYear[y])), undated ? row("No date", undated) : null));
+  d.showModal();
 }
 
 function openBook(b) {
@@ -122,6 +193,7 @@ function openBook(b) {
     b.hidden ? el("p.badge", null, "Hidden from the public page") : null,
     App.editor ? el("button.primary", { type: "button", onclick: () => App.editor(b) }, "Edit") : null];
   d.oncancel = null;
+  d.className = "";
   d.replaceChildren(...parts.filter(Boolean));
   d.showModal();
 }
@@ -153,6 +225,10 @@ for (const v of ["spines", "covers"]) $("v-" + v).onclick = () => { App.view = v
 $("sort").value = SORT[store.get("sort")] ? store.get("sort") : "recent";
 $("sort").onchange = () => { store.set("sort", $("sort").value); render(); };
 $("find").oninput = render;
+$("stats").onclick = openStats;
+$("filter").onclick = () => { $("filters").hidden = !$("filters").hidden; $("filter").setAttribute("aria-expanded", String(!$("filters").hidden)); };
+for (const id of ["f-year", "f-rating", "f-series"]) $(id).onchange = render;
+$("f-clear").onclick = () => { for (const id of ["f-year", "f-rating", "f-series"]) $(id).value = ""; render(); };
 let lastWidth = innerWidth, timer;
 addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; render(); } }, 150); });
 

@@ -1,10 +1,10 @@
-:root{--bg:#2b1a14;--panel:#3a241a;--cream:#f6ecd9;--ink:#2d1d14;--gold:#d9ad5f;--muted:#c4ab8c;--accent:#7b2d26}
+:root{--bg:#2b1a14;--wall:#2a1a12;--wood:#93603a;--gold:#d9ad5f;--on-gold:#2d1d14;--text:#fbf3e2;--wall-text:#fbf3e2;--title-font:'Cormorant Garamond',Georgia,serif;--cream:#f6ecd9;--ink:#2d1d14;--accent:#7b2d26}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#4a2f21,var(--bg) 60%) var(--bg);color:var(--cream);font:16px/1.5 Lora,Georgia,serif;padding-bottom:96px}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--bg) 86%,white),var(--bg) 60%) var(--bg);color:var(--text);font:16px/1.5 Lora,Georgia,serif;padding-bottom:96px}
 header{max-width:900px;margin:auto;padding:22px 16px 10px;text-align:center}
-h1{font:700 2.3rem/1.1 'Cormorant Garamond',Georgia,serif;margin:0;color:var(--gold);overflow-wrap:anywhere}
-#count{margin:2px 0 14px;color:var(--muted);font-size:.9rem}
+h1{font:700 2.3rem/1.15 var(--title-font);margin:0;color:var(--gold);overflow-wrap:anywhere}
+#count{margin:2px 0 14px;opacity:.8;font-size:.9rem}
 #tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 button,input,select,textarea{font:inherit;font-size:16px}
 button,select,.btn{min-height:42px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:inherit;padding:6px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -16,20 +16,23 @@ input,textarea{background:#fffaf0;color:var(--ink);border:1px solid #b99b72;bord
 .toggle button{border-radius:0}
 .toggle button:first-child{border-radius:8px 0 0 8px}
 .toggle button:last-child{border-radius:0 8px 8px 0}
-.toggle button[aria-pressed=true],button.primary{background:var(--gold);color:var(--ink);font-weight:600}
+.toggle button[aria-pressed=true],button.primary{background:var(--gold);color:var(--on-gold);font-weight:600}
 :focus-visible{outline:3px solid #fff3;outline-offset:2px}
 
 .more{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:5;background:var(--gold);color:var(--ink);padding:10px 18px;border-radius:24px;box-shadow:0 6px 16px #000a;white-space:nowrap}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:5;background:var(--gold);color:var(--on-gold);padding:10px 18px;border-radius:24px;box-shadow:0 6px 16px #000a;white-space:nowrap}
 
 /* bookcase */
-main{max-width:900px;margin:12px auto;padding:20px 0 6px;background:linear-gradient(90deg,#1d100b,#2f1d14 12%,#2a1a12 88%,#1d100b);border:solid #6e4527;border-width:12px 10px;box-shadow:0 14px 30px #0008}
+main{--k:1;max-width:900px;margin:12px auto;padding:20px 0 6px;background:linear-gradient(90deg,color-mix(in srgb,var(--wall) 78%,black),var(--wall) 12%,var(--wall) 88%,color-mix(in srgb,var(--wall) 78%,black));color:var(--wall-text);border:solid color-mix(in srgb,var(--wood) 75%,black);border-width:12px 10px;box-shadow:0 14px 30px #0008}
 @media(max-width:600px){main{border-width:8px 5px;margin:12px 4px}}
 .shelf{margin-bottom:22px}
-.row{display:flex;align-items:flex-end;gap:2px;min-height:206px;padding:0 14px}
-.covers .row{display:grid;gap:12px;min-height:160px;align-items:end}
-.plank{height:17px;background:linear-gradient(#c08a55,#93603a 35%,#5b381f);box-shadow:0 10px 14px #0009;border-top:1px solid #e0b27c}
-.empty{text-align:center;color:var(--muted);padding:0 16px}
+.row{display:flex;align-items:flex-end;gap:2px;min-height:calc(206px * var(--k));padding:0 14px}
+.covers .row{display:grid;gap:12px;min-height:calc(160px * var(--k));align-items:end}
+.plank{height:17px;background:linear-gradient(color-mix(in srgb,var(--wood) 75%,white),var(--wood) 35%,color-mix(in srgb,var(--wood) 60%,black));box-shadow:0 10px 14px #0006;border-top:1px solid color-mix(in srgb,var(--wood) 55%,white)}
+.empty{text-align:center;opacity:.8;padding:0 16px}
+body[data-spines=classic] .drawn .name{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;text-transform:none;letter-spacing:0}
+body[data-spines=modern] .drawn .name{font-family:Oswald,Impact,sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weight:700;text-transform:none;letter-spacing:0}
 .book{flex:none;border:0;padding:0;min-height:0;background:none;position:relative;transition:transform .15s}
 .book:hover,.book:focus-visible{transform:translateY(-7px)}
 
@@ -70,10 +73,25 @@ dialog p{margin:4px 0}
 .badge{display:inline-block;background:var(--accent);color:var(--cream);border-radius:6px;padding:2px 10px;margin:10px 8px 10px 0!important;font-size:.85rem}
 ul{margin:0;padding-left:20px}
 
+#filters select{flex:1 1 140px}
+.stats{width:100%;border-collapse:collapse}
+.stats th,.stats td{text-align:left;padding:7px 0;border-bottom:1px solid #d8c6a4;vertical-align:top}
+.stats th{font-weight:400}
+.stats td{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+
 /* editing */
 .fab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2;box-shadow:0 6px 16px #000a}
-.fab.add{right:16px;background:var(--gold);color:var(--ink);font-weight:600;border-radius:28px;min-height:56px;padding:0 22px}
-.fab.menu{left:16px;background:var(--panel);border-radius:28px;min-height:56px}
+.fab.add{right:16px;background:var(--gold);color:var(--on-gold);font-weight:600;border-radius:28px;min-height:56px;padding:0 22px}
+.fab.menu{left:16px;background:var(--bg);border-radius:28px;min-height:56px}
+dialog.short{max-height:56dvh}
+dialog.short::backdrop{background:transparent}
+body.previewing #tools,body.previewing .fab{display:none}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.themes button{flex-direction:column;gap:4px;padding:6px;font-size:.8rem}
+.themes button[aria-pressed=true]{outline:3px solid var(--accent)}
+.swatch{display:block;width:100%;height:26px;border-radius:4px;border-bottom:7px solid}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.colors input{height:44px;padding:2px}
 form label{display:block;margin:10px 0 0;font-size:.85rem}
 form label input,form label select,form label textarea{margin-top:3px}
 label select{width:100%}

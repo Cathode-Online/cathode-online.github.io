@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Oswald:wght@500&family=Lora:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Oswald:wght@500&family=Lora:wght@400;600&family=Caveat:wght@600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -31,7 +31,21 @@
     </select>
     <input id="find" type="search" placeholder="Find a book" aria-label="Find a book">
     <div class="more">
+      <button id="filter" type="button" aria-expanded="false">Filter</button>
+      <button id="stats" type="button">Stats</button>
       <button id="share" type="button">Share</button>
+    </div>
+    <div id="filters" class="more" hidden>
+      <select id="f-year" aria-label="Year read"></select>
+      <select id="f-rating" aria-label="Star rating">
+        <option value="">Any rating</option>
+        <option value="5">5 stars</option>
+        <option value="4">4 stars and up</option>
+        <option value="3">3 stars and up</option>
+        <option value="0">Not rated</option>
+      </select>
+      <select id="f-series" aria-label="Series"></select>
+      <button id="f-clear" type="button">Clear</button>
     </div>
   </div>
 </header>
