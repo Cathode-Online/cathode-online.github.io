@@ -56,12 +56,29 @@ body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weigh
 .nocover b{font:700 1rem/1.15 'Cormorant Garamond',serif;overflow-wrap:anywhere}
 .nocover i{font-size:.7rem}
 
-/* A leather bookmark with a tassel, standing up out of an unfinished book. It sits wholly above the book's top
-   edge and darkens where it meets it, so it reads as tucked between the pages. */
-.book.drawn .bookmark,.book.photo .bookmark,.book.cover .bookmark{position:absolute;bottom:calc(100% - 1px);left:50%;width:calc(26px * var(--k,1));height:calc(40px * var(--k,1));margin-left:calc(-11px * var(--k,1));pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 40'><linearGradient id='l'><stop stop-color='%238e2a22'/><stop offset='.45' stop-color='%23c44d3d'/><stop offset='1' stop-color='%237c211b'/></linearGradient><linearGradient id='s' x2='0' y2='1'><stop offset='.6' stop-opacity='0'/><stop offset='1' stop-opacity='.7'/></linearGradient><g transform='rotate(-4 10 40)'><path d='M4 42V8q0-5 5-5h4q5 0 5 5v34z' fill='url(%23l)'/><path d='M5.8 42V9q0-3.5 3.7-3.5h3q3.7 0 3.7 3.5v33' fill='none' stroke='%23e8c675' stroke-width='.7' stroke-dasharray='1.6 1.1'/><circle cx='11' cy='10' r='1.7' fill='%232b1a14' stroke='%23e8c675' stroke-width='.9'/><path d='M11 18l2.6 4-2.6 4-2.6-4z' fill='%23e8c675'/><path d='M11 20.2l1.2 1.8-1.2 1.8-1.2-1.8z' fill='%238e2a22'/><path d='M4 42V8q0-5 5-5h4q5 0 5 5v34z' fill='url(%23s)'/></g><path d='M9 10C10 1 22 1 21.5 17' fill='none' stroke='%23d9ad5f' stroke-width='1'/><path d='M20 18h3l1.6 12q-3.1 1.8-6.2 0z' fill='%23e8c675'/><path d='M20.7 20l-.8 10M21.5 20v11M22.3 20l.8 10' stroke='%23a67c30' stroke-width='.45'/><circle cx='21.5' cy='18' r='2' fill='%23c9a04e'/></svg>") no-repeat center bottom/contain;filter:drop-shadow(1px 1px 1.5px #0007)}
+/* Bookmarks, spine view. Seen from very slightly above, every spine shows a sliver of its top: boards and pages.
+   The marker lies between the pages, so it is seen edge-on, standing in a slit; the front of the sliver is drawn
+   again over its base and the cord comes forward over the edge. (Layering idea: Claude Opus.) */
+.book.drawn,.book.photo{--board:color-mix(in srgb,var(--c,#3b302a) 72%,#000);--bx:62%;--cx:6;
+  --pagetop:linear-gradient(to top,var(--board) 0 calc(1.2px * var(--k,1)),transparent 0),
+    linear-gradient(90deg,var(--board) 0 1.5px,transparent 1.5px calc(100% - 1.5px),var(--board) 0),
+    repeating-linear-gradient(90deg,rgba(90,70,40,.18) 0 .6px,transparent .6px 1.8px),
+    linear-gradient(to top,#efe6d2,#c9bc9f)}
+.book.photo{--board:#2e2621}
+.book.drawn,.book.photo{overflow:visible}
+.book.drawn::before,.book.photo::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(5px * var(--k,1));pointer-events:none;background:var(--pagetop);background-size:100% calc(5px * var(--k,1));background-position:bottom}
+.book.drawn .bookmark,.book.photo .bookmark{position:absolute;left:0;right:0;bottom:100%;height:calc(28px * var(--k,1));z-index:1;pointer-events:none}
+.book.drawn .bookmark::before,.book.photo .bookmark::before{content:"";position:absolute;left:calc(var(--bx) - 1.2px * var(--k,1));bottom:calc(1.5px * var(--k,1));width:calc(2.4px * var(--k,1));height:calc(13px * var(--k,1));border-radius:1px 1px 0 0;background:linear-gradient(90deg,#ee7f70,#b52d22 50%,#6d1710)}
+.book.drawn .bookmark::after,.book.photo .bookmark::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:1;height:calc(2.5px * var(--k,1));
+  background:radial-gradient(calc(5px * var(--k,1)) calc(2px * var(--k,1)) at var(--bx) 50%,rgba(0,0,0,.5),transparent),var(--pagetop);
+  background-size:100% calc(5px * var(--k,1));background-position:bottom}
+.book.drawn .bookmark i,.book.photo .bookmark i{position:absolute;z-index:2;left:calc(var(--bx) - 3.75px * var(--k,1));bottom:calc(-27.5px * var(--k,1));width:calc(17.5px * var(--k,1));height:calc(45px * var(--k,1));filter:drop-shadow(0 1px .8px rgba(0,0,0,.55));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 36'%3E%3Cpath d='M3 2.4C5 -.2 9.5 1.4 9.5 8V16' fill='none' stroke='%236b5220' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M3 2.4C5 -.2 9.5 1.4 9.5 8V16' fill='none' stroke='%23e3bd5f' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M7.4 21.4L5.2 33.2Q9.5 36.4 13.8 33.2L11.6 21.4Z' fill='%23c9362a' stroke='%234e0f0a' stroke-width='.5' stroke-linejoin='round'/%3E%3Cpath d='M8.4 22L7 33.8M9.5 22V34.6M10.6 22L12 33.8' stroke='%237d1c14' stroke-width='.5'/%3E%3Cpath d='M8.8 22.5L7.9 33.5' stroke='%23f08a7c' stroke-width='.45'/%3E%3Ccircle cx='9.5' cy='17.8' r='2.6' fill='%23c9362a' stroke='%234e0f0a' stroke-width='.5'/%3E%3Ccircle cx='8.7' cy='16.9' r='.8' fill='%23f08a7c'/%3E%3Crect x='7.1' y='19.9' width='4.8' height='1.9' rx='.7' fill='%23e8c35a' stroke='%236b5220' stroke-width='.35'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+/* cover view: unchanged */
+.book.cover .bookmark{position:absolute;bottom:calc(100% - 1px);left:50%;width:calc(26px * var(--k,1));height:calc(40px * var(--k,1));margin-left:calc(-11px * var(--k,1));pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 40'><linearGradient id='l'><stop stop-color='%238e2a22'/><stop offset='.45' stop-color='%23c44d3d'/><stop offset='1' stop-color='%237c211b'/></linearGradient><linearGradient id='s' x2='0' y2='1'><stop offset='.6' stop-opacity='0'/><stop offset='1' stop-opacity='.7'/></linearGradient><g transform='rotate(-4 10 40)'><path d='M4 42V8q0-5 5-5h4q5 0 5 5v34z' fill='url(%23l)'/><path d='M5.8 42V9q0-3.5 3.7-3.5h3q3.7 0 3.7 3.5v33' fill='none' stroke='%23e8c675' stroke-width='.7' stroke-dasharray='1.6 1.1'/><circle cx='11' cy='10' r='1.7' fill='%232b1a14' stroke='%23e8c675' stroke-width='.9'/><path d='M11 18l2.6 4-2.6 4-2.6-4z' fill='%23e8c675'/><path d='M11 20.2l1.2 1.8-1.2 1.8-1.2-1.8z' fill='%238e2a22'/><path d='M4 42V8q0-5 5-5h4q5 0 5 5v34z' fill='url(%23s)'/></g><path d='M9 10C10 1 22 1 21.5 17' fill='none' stroke='%23d9ad5f' stroke-width='1'/><path d='M20 18h3l1.6 12q-3.1 1.8-6.2 0z' fill='%23e8c675'/><path d='M20.7 20l-.8 10M21.5 20v11M22.3 20l.8 10' stroke='%23a67c30' stroke-width='.45'/><circle cx='21.5' cy='18' r='2' fill='%23c9a04e'/></svg>") no-repeat center bottom/contain;filter:drop-shadow(1px 1px 1.5px #0007)}
 .book.cover .bookmark{left:auto;right:14%;width:24px;height:37px;margin:0}
-.row:has(.bookmark){padding-top:calc(26px * var(--k,1))} /* room for the marker below the shelf above */
-.book.drawn:has(.bookmark),.book.photo:has(.bookmark){overflow:visible}
+.book.cover .bookmark i{display:none}
+.covers .row:has(.bookmark){padding-top:calc(26px * var(--k,1))}
+
 .drawn .art{border-radius:3px 3px 0 0}
 .photo img{border-radius:inherit}
 .reading-dates{border-left:3px solid #d8c6a4;padding-left:10px;margin-bottom:10px}
