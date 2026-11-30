@@ -42,67 +42,116 @@ const glow = (x, y, rx, ry) => [1, 0.72, 0.46].map(s => oval(x, y, rx * s, ry * 
 const eye = (x, y, r) => oval(x, y, r, r, "#f2c14e") + oval(x, y, r * 0.3, r * 0.85, "#1d120a");
 const BRASS = "#b9904a", BRASS_DARK = "#8a6a35";
 const decoration = (group, name, vw, h, c, draw) => ({ group, name, vw, w: Math.round(vw * h / 100), h, c, draw });
+/* a drawing with a light: draw(colour, lit). Whatever only shows when it is switched on goes through on(). */
+const lamp = (name, vw, h, c, draw) => ({ ...decoration("Lamps & light", name, vw, h, c, draw), light: true });
+const on = (lit, svg) => lit ? svg : "";
 const bookend = (name, short, vw, h, c, draw) => ({ name, short, bookend: true, vw, h, c, draw });
 
+/* dragons. Each main shape gets a faint light edge so a dark dragon still shows against a dark shelf. */
+const rim = svg => `<g stroke="#fff" stroke-opacity=".28" stroke-width=".7" stroke-linejoin="round">${svg}</g>`;
+const darker = (d, c, amount = 0.3) => path(d, c) + shade(d, amount);
+/* sitting, wings raised, head turned to the left; drawn in a box 92 wide */
+function sittingDragon(c) {
+  const farWing = "M31 53C17 46 8 28 12 7Q14 1 20 3Q18 15 28 21Q23 26 31 31Q27 38 37 43Q36 50 40 54Z";
+  const nearWing = "M40 57C46 47 52 43 54 34C58 22 72 11 90 10Q91 12 87 14Q80 20 83 29Q74 28 75 40Q66 37 66 49Q58 46 55 57Q50 54 46 62Z";
+  const tail = "M58 91C74 99 92 92 88 79Q86 72 79 75C84 80 80 88 70 87C66 86 62 83 56 82Z";
+  const haunch = "M42 62C60 57 73 70 69 85C66 93 57 95 47 93L36 84Z";
+  const hindFoot = "M50 89Q62 86 66 93Q68 99 62 99L46 99Q46 93 50 89Z";
+  const body = "M17 27C26 28 30 35 29 41C38 45 48 54 51 66C53 78 46 86 36 88L21 83C14 74 13 63 18 55C22 47 22 41 15 36Z";
+  const backLeg = "M19 66C15 76 17 85 14 92Q7 93 7 99L25 99Q27 95 23 91C24 84 29 77 30 69Z";
+  const frontLeg = "M33 65C29 74 36 83 33 92Q27 94 28 99L47 99Q49 94 42 91C42 83 47 75 44 66C41 61 36 61 33 65Z";
+  const head = "M24 16C17 14 12 18 9 23L2 31Q1 35 5 36L14 34L9 39Q16 43 24 38C32 36 35 26 31 21Q28 17 24 16Z";
+  return rim(darker(farWing, c, 0.4) + darker(nearWing, c, 0.22)) +
+    line("M40 59C48 49 54 42 54 33M54 33Q70 15 89 11M54 33Q72 22 83 29M54 33Q68 30 75 40M54 33Q64 39 66 49M54 33Q57 46 55 57M31 52C20 42 14 25 14 6M26 40L28 21M28 43L31 31M31 48L37 43", "#fff", 1.1, 'opacity=".28"') +
+    line("M40 59C48 49 55 42 54 33", c, 4.5) + path("M53 34l-1-9 5 7z", "#d8d0bc") +
+    rim(path(tail, c) + path("M79 75l-9-7 14 0z", c)) +
+    path("M85 77l8-3-5 8zM86 87l8 3-9 3zM74 94l3 6-8-3zM64 92l1 7-6-6z", c) +
+    rim(path(haunch, c) + path(hindFoot, c) + darker(backLeg, c, 0.3) + path(body, c) + path(frontLeg, c)) +
+    path("M28 30l9 1-6 5zM30 39l10 3-8 5zM37 46l10 2-7 5zM44 53l10 3-8 4zM49 62l9 5-9 2z", c, 'stroke="#fff" stroke-opacity=".3" stroke-width=".6"') +
+    line("M17 40Q22 42 27 39M19 47Q25 50 31 46M18 54Q26 59 35 54M17 61Q25 67 35 62M17 69Q25 75 32 71M20 76Q26 81 32 78", "#fff", 1.4, 'opacity=".26"') +
+    line("M46 68q5-3 8 2M55 72q5-2 7 3M49 77q5-2 8 3M58 81q4-1 6 3M43 60q5-2 8 2M60 65q4 0 5 4M40 74q3 3 6 1", "#fff", 1, 'opacity=".24"') +
+    rim(path("M23 18C28 8 37 8 46 1C43 12 35 19 28 23Z", "#8d8678") + path("M18 17C17 9 21 5 24 0C27 9 26 15 23 19Z", "#8d8678")) +
+    line("M30 15l3 2M34 12l3 2.500M39 8l2.500 3M21 12l4 0M21.500 8l3.500-.500", "#000", 0.8, 'opacity=".4"') +
+    rim(path(head, c) + path("M29 22l11-4-6 8zM31 28l11 1-9 5zM27 35l8 5-10 1z", c)) +
+    line("M10 24Q17 18 26 22", "#fff", 1.3, 'opacity=".35"') + eye(18, 26, 2.3) + oval(6, 31, 1.1, 0.8, "#000") + line("M4 35L15 33L22 34", "#000", 0.9, 'opacity=".65"') + path("M8 35l1.5 3 1.5-3.300zM13 34l1.200 2.800 1.500-3z", "#fff") +
+    line("M9 97v2M13 97v2M17 97v2M31 97v2M35 97v2M39 97v2M54 97v2M58 97v2", "#d8d0bc", 1.7);
+}
+/* in flight above a rock stand: wings spread, neck curving down to the left, tail curling under; a box 130 wide */
+function flyingDragon(c) {
+  const leftWing = "M60 45C46 41 34 28 24 23L2 7Q9 18 6 34Q17 28 19 43Q29 36 32 51Q41 44 48 57Q54 52 61 58Z";
+  const rightWing = "M72 45C84 37 94 26 104 16L128 1Q119 15 126 29Q113 25 112 39Q101 32 100 48Q90 42 85 55Q80 50 74 57Z";
+  const tail = "M72 58C94 66 92 87 70 86C58 85 50 79 40 80L33 76L35 85Q44 86 50 87C66 96 102 92 98 70C95 57 84 51 76 50Z";
+  const neck = "M60 44C50 33 36 34 30 45L38 51C42 46 47 49 50 53C53 59 59 60 63 56Z";
+  const head = "M36 43C29 40 22 44 19 51L11 62Q10 67 16 67L25 62C33 63 40 55 39 49Q39 45 36 43Z";
+  const body = "M52 47C58 37 76 38 81 49C85 61 75 71 64 69C54 67 48 56 52 47Z";
+  const legs = "M56 60Q50 68 53 75L48 79L54 78L54 83L57 78L61 80L59 74Q60 69 64 66ZM71 64Q70 72 75 77L72 83L77 80L79 85L80 78L85 78L80 74Q78 69 79 62Z";
+  return line("M66 68V90", "#8a8580", 3) + rim(path("M40 100L48 91L58 93L66 87L76 91L84 89L92 100Z", "#5b5552")) + shade("M66 87L76 91L84 89L92 100H70Z", 0.25) +
+    rim(darker(leftWing, c, 0.2) + darker(rightWing, c, 0.2)) +
+    line("M61 47Q44 38 24 23L3 8M24 23Q11 24 6 34M24 23Q22 33 19 43M24 23Q31 36 32 51M24 23Q41 40 48 57M71 47Q86 35 104 16L127 2M104 16Q118 18 126 29M104 16Q111 27 112 39M104 16Q102 32 100 48M104 16Q93 34 85 55", "#fff", 1.1, 'opacity=".28"') +
+    line("M60 46Q44 39 24 23M72 46Q88 34 104 16", c, 4) + path("M24 23l-3-9 7 7zM104 16l2-10 4 9z", "#d8d0bc") +
+    rim(path(tail, c)) + path("M82 54l7-6-1 9zM93 63l9-2-7 8zM96 76l9 4-10 3zM86 89l4 8-10-5zM66 92l0 7-7-8z", c) +
+    rim(path(legs, c) + path(body, c) + path(neck, c)) +
+    path("M33 40l1-9 6 6zM42 37l4-8 3 9zM51 40l6-8 1 10zM62 39l6-7 1 9zM72 42l8-5-2 9z", c, 'stroke="#fff" stroke-opacity=".3" stroke-width=".6"') +
+    line("M39 48Q42 46 45 50M44 52Q48 51 50 56M55 54Q62 62 74 58M56 60Q63 67 72 64M54 48Q60 55 76 51", "#fff", 1.2, 'opacity=".26"') +
+    rim(path("M31 43C34 32 42 30 49 22C46 34 41 42 36 46Z", "#8d8678") + path("M25 45C23 36 27 30 28 24C33 33 31 40 31 44Z", "#8d8678")) +
+    rim(path(head, c) + path("M37 52l9 2-8 4zM33 59l6 7-10-3z", c)) +
+    line("M20 51Q27 45 35 48", "#fff", 1.2, 'opacity=".35"') + eye(26, 52, 2) + oval(15, 62, 1, 0.8, "#000") + line("M13 65L22 61L29 60", "#000", 0.9, 'opacity=".65"') + path("M16 64l1 3 1.500-3.500z", "#fff");
+}
+
 const MORE_DECOR = {
-  dragon: decoration("Dragons", "Dragon statue", 84, 110, "#3f7a55", c =>
-    path("M46 52C50 24 64 8 82 4C76 14 77 22 82 29C74 27 69 32 72 42C64 37 58 43 61 53C55 51 51 55 49 61Z", c) + shade("M46 52C50 24 64 8 82 4C76 14 77 22 82 29C74 27 69 32 72 42C64 37 58 43 61 53C55 51 51 55 49 61Z", 0.32) + line("M48 54L80 6M52 52L79 27M55 52L70 40", "#000", 1, 'opacity=".35"') +
-    line("M52 93C72 99 84 90 76 80", c, 7) + path("M76 84l-8-14 14 4z", c) +
-    path("M28 98C22 86 24 66 34 54C38 48 38 42 33 38L22 40C13 41 5 37 6 31C7 26 14 26 18 24C20 16 28 11 35 13L47 3L43 16L55 10L47 22C52 30 51 40 46 48C60 58 67 74 61 88L58 98Z", c) +
-    path("M47 26l7 1-5 5zM49 36l8 3-7 4zM52 53l9 0-5 7zM60 64l9 3-7 5zM63 76l8 5-9 3z", BRASS) +
-    line("M34 56C27 68 27 82 31 93", "#f0dfae", 7, 'opacity=".7"') + line("M28 66h9M27 73h9M27 80h9M29 87h9", "#000", 0.9, 'opacity=".3"') +
-    eye(28, 23, 3.2) + oval(10, 30, 1.4, 1, "#000") + line("M8 35L24 35", "#000", 1, 'opacity=".5"') + path("M13 35l2 4 2-4z", "#fff") +
-    shade("M50 70C60 74 62 86 56 98H46C54 88 55 80 50 70Z", 0.25) + box(22, 95, 18, 5, c, 2) + box(46, 95, 18, 5, c, 2) + line("M25 98v2M30 98v2M35 98v2M50 98v2M55 98v2M60 98v2", "#f0dfae", 1.4)),
-  "dragon-sleeping": decoration("Dragons", "Sleeping dragon", 132, 74, "#8e3b46", c =>
+  dragon: decoration("Dragons", "Dragon statue", 94, 124, "#34333b", c => sittingDragon(c)),
+  "dragon-flying": decoration("Dragons", "Flying dragon", 130, 100, "#2f5d45", c => flyingDragon(c)),
+  "dragon-sleeping": decoration("Dragons", "Sleeping dragon", 132, 74, "#8e3b46", c => rim(
     path("M24 97C16 62 46 40 76 44C110 48 128 70 120 97Z", c) + shade("M40 97C50 74 96 70 120 97Z") +
     path("M48 58C62 20 94 14 120 26C108 32 110 40 116 48C103 44 97 52 100 62C87 55 77 62 73 73Z", c) + shade("M48 58C62 20 94 14 120 26C108 32 110 40 116 48C103 44 97 52 100 62C87 55 77 62 73 73Z", 0.3) + line("M52 60L117 28M64 56L113 47M70 60L97 60", "#000", 1.1, 'opacity=".35"') +
     path("M38 55l3-11 6 8zM27 66l1-11 8 7zM112 63l10-7-2 12z", BRASS) +
     line("M118 88C128 104 78 101 54 94", c, 9) + path("M58 87l-18 5 16 8z", c) +
     path("M5 90C3 79 14 72 26 69L28 55L36 68L48 60L43 74C52 82 50 95 40 98H13C8 98 5 95 5 90Z", c) +
-    line("M17 81q6 5 12 0", "#f2c14e", 1.8) + oval(10, 88, 1.5, 1.1, "#000") + line("M8 93q14 3 28-1", "#000", 1, 'opacity=".45"')),
+    line("M17 81q6 5 12 0", "#f2c14e", 1.8) + oval(10, 88, 1.5, 1.1, "#000") + line("M8 93q14 3 28-1", "#000", 1, 'opacity=".45"') +
+    path("M30 69C34 58 44 55 54 48C50 60 44 67 37 72ZM24 70C22 62 25 55 29 50C32 58 32 64 31 69Z", "#8d8678") + line("M52 78q6-4 10 0M66 74q6-4 10 1M82 80q6-4 10 1M62 88q5-4 9 0M96 70q5-2 8 3M100 88q5-3 8 1", "#fff", 1.3, 'opacity=".3"'))),
   "dragon-egg": decoration("Dragons", "Dragon egg", 56, 70, "#2f6f78", c =>
     path("M28 5C44 7 52 37 52 57C52 77 41 88 28 88S4 77 4 57C4 37 12 7 28 5Z", c) +
     line([18, 28, 38, 48, 58, 68].map((y, i) => { const n = i < 1 ? 1 : i < 2 ? 2 : 3, x = 28 - n * 7; return `M${x} ${y}` + "q7 9 14 0".repeat(n); }).join(""), "#000", 1.6, 'opacity=".38"') +
     shine("M15 28Q7 46 10 62") + shade("M40 18C56 46 52 80 28 88C50 78 50 48 40 18Z", 0.28) +
     path("M6 100L10 80L18 92L22 78L28 90L34 78L38 92L46 80L50 100Z", BRASS) + box(5, 95, 46, 5, BRASS_DARK, 2)),
-  "lamp-salt": decoration("Lamps & light", "Salt lamp", 60, 76, "#ee8250", c =>
-    glow(30, 52, 30, 48) + path("M13 85L7 61L13 41L21 29L29 14L39 21L45 35L53 49L50 70L45 85Z", c) +
+  "lamp-salt": lamp("Salt lamp", 60, 76, "#ee8250", (c, lit) =>
+    on(lit, glow(30, 52, 30, 48)) + path("M13 85L7 61L13 41L21 29L29 14L39 21L45 35L53 49L50 70L45 85Z", c) +
     path("M29 14L25 40L13 41L21 29ZM45 35L36 52L53 49ZM7 61L22 66L13 85Z", "#fff", 'opacity=".2"') + shade("M39 21L45 35L36 52L43 70L45 85L50 70L53 49L45 35Z", 0.18) +
-    oval(28, 60, 14, 21, "#ffd08a", 'opacity=".5"') + oval(28, 64, 7, 12, "#fff0c4", 'opacity=".7"') + line("M25 40L31 52L22 66M36 52L31 52", "#fff", 0.8, 'opacity=".45"') +
+    on(lit, oval(28, 60, 14, 21, "#ffd08a", 'opacity=".5"') + oval(28, 64, 7, 12, "#fff0c4", 'opacity=".7"')) + on(!lit, shade("M13 85L7 61L13 41L21 29L29 14L39 21L45 35L53 49L50 70L45 85Z", 0.22)) + line("M25 40L31 52L22 66M36 52L31 52", "#fff", 0.8, 'opacity=".45"') +
     box(9, 84, 42, 8, "#7a4a28", 2) + box(13, 92, 34, 8, "#5e3820", 2)),
-  "lamp-table": decoration("Lamps & light", "Table lamp", 64, 122, "#b3262e", c =>
-    glow(32, 38, 32, 38) + box(29, 42, 6, 14, BRASS) + path("M17 8H47L61 45H3Z", "#f4e8ce") + shade("M38 8H47L61 45H46Z", 0.1) + line("M17 8H47M3 45H61", BRASS_DARK, 2) +
+  "lamp-table": lamp("Table lamp", 64, 122, "#b3262e", (c, lit) =>
+    on(lit, glow(32, 38, 32, 38)) + box(29, 42, 6, 14, BRASS) + path("M17 8H47L61 45H3Z", lit ? "#fff0c8" : "#cdc3b0") + shade("M38 8H47L61 45H46Z", 0.1) + line("M17 8H47M3 45H61", BRASS_DARK, 2) +
     path("M32 54C47 56 52 70 47 82C44 90 39 93 39 93H25C25 93 20 90 17 82C12 70 17 56 32 54Z", c) + shine("M23 63q-6 9-2 19") + box(21, 92, 22, 8, "#3a261a", 2)),
-  "lamp-pleated": decoration("Lamps & light", "Pleated lamp", 58, 108, "#8c9f7a", c =>
-    glow(29, 40, 29, 36) + line("M29 36V90", BRASS, 4) + oval(29, 62, 6, 5, BRASS) + oval(29, 76, 4, 6, BRASS) +
-    path("M18 11Q29 6 40 11Q51 23 55 40Q49 46 42.5 41Q36 47 29 41Q22 47 15.5 41Q9 46 3 40Q7 23 18 11Z", c) + line("M21 11L9 41M25 10L19 43M29 9V42M33 10L39 43M37 11L49 41", "#fff", 1.1, 'opacity=".4"') + box(24, 6, 10, 5, BRASS, 2) +
+  "lamp-pleated": lamp("Pleated lamp", 58, 108, "#8c9f7a", (c, lit) =>
+    on(lit, glow(29, 40, 29, 36)) + line("M29 36V90", BRASS, 4) + oval(29, 62, 6, 5, BRASS) + oval(29, 76, 4, 6, BRASS) +
+    path("M18 11Q29 6 40 11Q51 23 55 40Q49 46 42.5 41Q36 47 29 41Q22 47 15.5 41Q9 46 3 40Q7 23 18 11Z", c) + on(lit, path("M18 11Q29 6 40 11Q51 23 55 40Q49 46 42.5 41Q36 47 29 41Q22 47 15.5 41Q9 46 3 40Q7 23 18 11Z", "#ffe6a0", 'opacity=".35"')) + on(!lit, shade("M18 11Q29 6 40 11Q51 23 55 40Q49 46 42.5 41Q36 47 29 41Q22 47 15.5 41Q9 46 3 40Q7 23 18 11Z", 0.18)) + line("M21 11L9 41M25 10L19 43M29 9V42M33 10L39 43M37 11L49 41", "#fff", 1.1, 'opacity=".4"') + box(24, 6, 10, 5, BRASS, 2) +
     path("M15 100Q15 90 29 89Q43 90 43 100Z", BRASS) + box(13, 96, 32, 4, BRASS_DARK, 1)),
-  "lamp-banker": decoration("Lamps & light", "Banker's lamp", 80, 70, "#1f6b48", c =>
-    glow(40, 54, 38, 34) + line("M40 36V90", BRASS, 5) + line("M54 36V58", BRASS_DARK, 1) + oval(54, 60, 2, 2.5, BRASS) +
-    path("M6 40C8 18 22 12 40 12S72 18 74 40Z", c) + line("M14 30C20 20 30 17 40 17", "#fff", 3, 'opacity=".4"') + box(4, 38, 72, 5, BRASS, 2) + box(34, 7, 12, 7, BRASS, 2) +
+  "lamp-banker": lamp("Banker's lamp", 80, 70, "#1f6b48", (c, lit) =>
+    on(lit, glow(40, 54, 38, 34) + oval(40, 43, 30, 3.500, "#fff0bd")) + line("M40 36V90", BRASS, 5) + line("M54 36V58", BRASS_DARK, 1) + oval(54, 60, 2, 2.5, BRASS) +
+    path("M6 40C8 18 22 12 40 12S72 18 74 40Z", c) + on(!lit, shade("M6 40C8 18 22 12 40 12S72 18 74 40Z", 0.28)) + line("M14 30C20 20 30 17 40 17", "#fff", 3, 'opacity=".4"') + box(4, 38, 72, 5, BRASS, 2) + box(34, 7, 12, 7, BRASS, 2) +
     path("M16 100Q18 86 40 86T64 100Z", BRASS) + box(14, 96, 52, 4, BRASS_DARK, 1)),
-  "lamp-tiffany": decoration("Lamps & light", "Stained glass lamp", 78, 102, "#d08a2e", c =>
-    glow(39, 40, 38, 40) + line("M39 44C33 62 45 74 39 90", "#4c3a24", 6) + path("M18 100Q22 87 39 86Q56 87 60 100Z", "#4c3a24") +
+  "lamp-tiffany": lamp("Stained glass lamp", 78, 102, "#d08a2e", (c, lit) =>
+    on(lit, glow(39, 40, 38, 40) + oval(39, 49, 28, 4, "#ffe9ad")) + line("M39 44C33 62 45 74 39 90", "#4c3a24", 6) + path("M18 100Q22 87 39 86Q56 87 60 100Z", "#4c3a24") +
     path("M4 46C6 20 22 8 39 8S72 20 74 46Q65.500 53 56.500 46Q48 54 39 46Q30 54 21.500 46Q12.500 53 4 46Z", c) +
     path("M9 36Q18 28 24 36T39 36T54 36T69 36L72 45Q64 49 56 44Q47 50 39 44Q31 50 22 44Q14 49 6 45Z", "#2f7d74") +
     [[17, 29], [39, 25], [61, 29]].map(([x, y]) => flower(x, y, 4.2).replace(/<circle/g, '<circle fill="#b5313b"')).join("") + dot(17, 29, 1.6).replace("<circle", '<circle fill="#f6d36a"') + dot(39, 25, 1.6).replace("<circle", '<circle fill="#f6d36a"') + dot(61, 29, 1.6).replace("<circle", '<circle fill="#f6d36a"') +
-    line("M39 9C28 18 24 28 24 36M39 9C50 18 54 28 54 36M39 9V20M9 36Q18 28 24 36T39 36T54 36T69 36M22 44L24 36M39 44V36M56 44L54 36M4 46C6 20 22 8 39 8S72 20 74 46", "#2a1d12", 1.2) + oval(39, 7, 4, 3, "#4c3a24")),
-  "lamp-mushroom": decoration("Lamps & light", "Mushroom lamp (modern)", 68, 78, "#e8643c", c =>
-    glow(34, 60, 33, 38) + path("M28 48C28 68 21 86 16 96Q16 100 21 100H47Q52 100 52 96C47 86 40 68 40 48Z", c) + shade("M28 48C28 68 21 86 16 96Q16 100 21 100H47Q52 100 52 96C47 86 40 68 40 48Z", 0.18) +
-    oval(34, 49, 27, 5, "#fff1c9") + path("M3 45C3 18 18 6 34 6S65 18 65 45Q65 51 56 50Q34 43 12 50Q3 51 3 45Z", c) + shine("M13 33Q17 17 31 13")),
-  "lamp-orb": decoration("Lamps & light", "Orb lamp (modern)", 56, 74, "#2e2b2f", c =>
-    glow(28, 38, 28, 38) + oval(28, 40, 25, 25, "#fff0cf") + oval(28, 40, 17, 17, "#fff8e6") + shine("M12 32Q16 21 27 19") + box(16, 63, 24, 7, BRASS, 2) + path("M19 70H37L41 100H15Z", c) + shade("M30 70H37L41 100H31Z", 0.25)),
-  "lamp-arc": decoration("Lamps & light", "Arc lamp (modern)", 72, 124, "#26252a", c =>
-    path("M8 30L1 62H37L30 30Z", "#ffd98a", 'opacity=".2"') + line("M56 94C58 36 46 6 19 15", c, 3.4) + path("M5 31C5 19 11 13 19 13S33 19 33 31Z", c) + shine("M10 26q2-7 8-9") + oval(19, 31, 11, 2.4, "#ffe9ad") + box(40, 92, 28, 8, c, 3)),
-  "lamp-desk": decoration("Lamps & light", "Swing-arm lamp", 70, 94, "#2b2a2e", c =>
-    path("M18 32L1 78H46L32 25Z", "#ffd98a", 'opacity=".2"') + line("M50 92L60 58L34 22", c, 4) + line("M54 90L63 61L40 26", c, 1.4) + oval(60, 58, 4, 4, BRASS) + oval(34, 22, 4, 4, BRASS) +
-    path("M33 14L38 26L24 38Q12 38 8 30Z", c) + oval(16, 34, 10, 4, "#ffe9ad", 'transform="rotate(28 16 34)"') + box(34, 91, 32, 9, c, 4)),
-  "lamp-lava": decoration("Lamps & light", "Lava lamp", 38, 104, "#d6417a", c =>
-    glow(19, 50, 19, 42) + path("M13 14H25L31 72H7Z", c, 'opacity=".32"') + oval(19, 66, 9, 7, c) + oval(15, 47, 5, 7, c) + oval(22, 32, 4.500, 5, c) + oval(19, 20, 3, 2.500, c) + shine("M14 20L10 66") +
+    on(!lit, shade("M4 46C6 20 22 8 39 8S72 20 74 46Q65.500 53 56.500 46Q48 54 39 46Q30 54 21.500 46Q12.500 53 4 46Z", 0.34)) + line("M39 9C28 18 24 28 24 36M39 9C50 18 54 28 54 36M39 9V20M9 36Q18 28 24 36T39 36T54 36T69 36M22 44L24 36M39 44V36M56 44L54 36M4 46C6 20 22 8 39 8S72 20 74 46", "#2a1d12", 1.2) + oval(39, 7, 4, 3, "#4c3a24")),
+  "lamp-mushroom": lamp("Mushroom lamp (modern)", 68, 78, "#e8643c", (c, lit) =>
+    on(lit, glow(34, 60, 33, 38)) + path("M28 48C28 68 21 86 16 96Q16 100 21 100H47Q52 100 52 96C47 86 40 68 40 48Z", c) + shade("M28 48C28 68 21 86 16 96Q16 100 21 100H47Q52 100 52 96C47 86 40 68 40 48Z", 0.18) +
+    oval(34, 49, 27, 5, lit ? "#fff1c9" : "#7d756b") + path("M3 45C3 18 18 6 34 6S65 18 65 45Q65 51 56 50Q34 43 12 50Q3 51 3 45Z", c) + shine("M13 33Q17 17 31 13")),
+  "lamp-orb": lamp("Orb lamp (modern)", 56, 74, "#2e2b2f", (c, lit) =>
+    on(lit, glow(28, 38, 28, 38)) + oval(28, 40, 25, 25, lit ? "#fff0cf" : "#bdbab4") + oval(28, 40, 17, 17, lit ? "#fff8e6" : "#cbc9c4") + shine("M12 32Q16 21 27 19") + box(16, 63, 24, 7, BRASS, 2) + path("M19 70H37L41 100H15Z", c) + shade("M30 70H37L41 100H31Z", 0.25)),
+  "lamp-arc": lamp("Arc lamp (modern)", 72, 124, "#b9904a", (c, lit) =>
+    on(lit, path("M8 30L1 62H37L30 30Z", "#ffd98a", 'opacity=".2"')) + line("M56 94C58 36 46 6 19 15", c, 3.4) + path("M5 31C5 19 11 13 19 13S33 19 33 31Z", c) + shine("M10 26q2-7 8-9") + oval(19, 31, 11, 2.4, lit ? "#ffe9ad" : "#6f6a62") + box(40, 92, 28, 8, c, 3)),
+  "lamp-desk": lamp("Swing-arm lamp", 70, 94, "#8f979e", (c, lit) =>
+    on(lit, path("M18 32L1 78H46L32 25Z", "#ffd98a", 'opacity=".2"')) + line("M50 92L60 58L34 22", c, 4) + line("M54 90L63 61L40 26", c, 1.4) + oval(60, 58, 4, 4, BRASS) + oval(34, 22, 4, 4, BRASS) +
+    path("M33 14L38 26L24 38Q12 38 8 30Z", c) + oval(16, 34, 10, 4, lit ? "#ffe9ad" : "#6f6a62", 'transform="rotate(28 16 34)"') + box(34, 91, 32, 9, c, 4)),
+  "lamp-lava": lamp("Lava lamp", 38, 104, "#d6417a", (c, lit) =>
+    on(lit, glow(19, 50, 19, 42)) + path("M13 14H25L31 72H7Z", c, 'opacity=".32"') + oval(19, 66, 9, 7, c) + oval(15, 47, 5, 7, c) + oval(22, 32, 4.500, 5, c) + oval(19, 20, 3, 2.500, c) + on(!lit, shade("M13 14H25L31 72H7Z", 0.38)) + shine("M14 20L10 66") +
     path("M15 5H23L26 15H12Z", "#b9bcc4") + path("M7 71H31L25 84L33 100H5L13 84Z", "#b9bcc4") + shade("M19 71H31L25 84L33 100H19Z", 0.2)),
-  lantern: decoration("Lamps & light", "Candle lantern", 46, 92, "#2f2c2c", c =>
-    glow(23, 56, 23, 34) + line("M17 16Q23 -2 29 16", c, 2.6) + path("M6 32L15 15H31L40 32Z", c) + box(8, 32, 30, 57, "#ffdf9a", 0).replace("/>", ' opacity=".35"/>') +
-    box(19, 62, 8, 27, "#f2e6ca") + path("M23 46Q29 55 23 62Q17 55 23 46Z", "#ffb02e") + path("M23 52q3 5 0 8-3-3 0-8z", "#fff0b0") + line("M9 32V89M23 32V40M37 32V89", c, 2.6) + box(5, 30, 36, 5, c) + box(5, 88, 36, 6, c) + box(9, 94, 6, 6, c) + box(31, 94, 6, 6, c)),
+  lantern: lamp("Candle lantern", 46, 92, "#6d6660", (c, lit) =>
+    on(lit, glow(23, 56, 23, 34)) + line("M17 16Q23 -2 29 16", c, 2.6) + path("M6 32L15 15H31L40 32Z", c) + box(8, 32, 30, 57, lit ? "#ffdf9a" : "#a9c0c8", 0).replace("/>", ' opacity=".3"/>') +
+    box(19, 62, 8, 27, "#f2e6ca") + on(lit, path("M23 46Q29 55 23 62Q17 55 23 46Z", "#ffb02e") + path("M23 52q3 5 0 8-3-3 0-8z", "#fff0b0")) + on(!lit, line("M23 62v-5", "#2a1d12", 1.4)) + line("M9 32V89M23 32V40M37 32V89", c, 2.6) + box(5, 30, 36, 5, c) + box(5, 88, 36, 6, c) + box(9, 94, 6, 6, c) + box(31, 94, 6, 6, c)),
   horse: decoration("Statues & curios", "Horse statue", 84, 84, "#6a4128", c =>
     line("M68 44C82 46 82 66 74 76", c, 6) + path("M10 40C7 34 12 28 18 25L21 11L27 21C37 22 40 30 42 37C50 40 60 36 68 40C76 44 75 55 70 61L74 90H67L61 67C55 65 50 66 45 65L42 90H35L35 62C29 56 27 49 26 41L20 41C16 45 12 44 10 40Z", c) +
     line("M27 21C37 25 37 34 43 38", "#1d120a", 4, 'opacity=".55"') + oval(18, 31, 1.600, 1.600, "#f2e3c0") + shine("M48 46q10-4 18 2") + box(24, 89, 60, 5, BRASS, 1) + box(28, 94, 52, 6, "#3a261a", 1)),
@@ -148,13 +197,8 @@ const MORE_DECOR = {
 };
 
 const MORE_BOOKENDS = {
-  "bookend-dragon": bookend("Dragon bookend", "Dragon", 68, 98, "#35694b", c =>
-    box(2, 4, 9, 96, "#4a4440", 1) + box(2, 93, 64, 7, "#4a4440", 1) +
-    path("M10 56C8 28 20 12 40 4C35 12 37 19 44 23C35 24 32 31 36 39C28 37 24 43 26 53Z", c) + shade("M10 56C8 28 20 12 40 4C35 12 37 19 44 23C35 24 32 31 36 39C28 37 24 43 26 53Z", 0.32) + line("M11 54L38 7M13 52L42 22M16 52L34 37", "#000", 1, 'opacity=".35"') +
-    line("M42 89C62 94 70 80 59 73", c, 5.500) + path("M59 78l-7-14 14 5z", c) +
-    path("M10 94V57C16 50 25 51 29 44C29 34 33 27 40 25L39 11L47 23L55 15L52 27C60 28 66 32 66 38C64 43 55 43 49 41C46 47 45 52 47 57C56 66 57 82 50 94Z", c) +
-    path("M28 44l-8-3 4 9zM20 51l-8-2 3 8zM45 24l1-7 4 8z", BRASS) + line("M43 56C48 66 49 80 45 90", "#f0dfae", 5.500, 'opacity=".7"') + line("M43 64h7M44 71h7M44 78h6M43 85h6", "#000", 0.900, 'opacity=".3"') +
-    eye(49, 32, 2.800) + oval(62, 36, 1.200, 1, "#000") + line("M53 40L65 39", "#000", 1, 'opacity=".5"') + box(22, 90, 20, 5, c, 2) + line("M27 94v1M33 94v1M39 94v1", "#f0dfae", 1.400)),
+  "bookend-dragon": bookend("Dragon bookend", "Dragon", 84, 100, "#34333b", c =>
+    box(2, 4, 8, 96, "#4a4440", 1) + `<g transform="translate(83.500 10) scale(-.84 .84)">${sittingDragon(c)}</g>` + box(2, 93, 82, 7, "#4a4440", 1)),
   "bookend-dragon-tail": bookend("Dragon tail bookend", "Dragon tail", 54, 96, "#35694b", c =>
     box(2, 4, 9, 96, "#4a4440", 1) + box(2, 93, 50, 7, "#4a4440", 1) +
     line("M12 85C28 94 48 85 45 71", c, 14) + line("M45 73C42 56 20 62 19 47", c, 11) + line("M19 49C18 36 38 38 37 24", c, 7.500) + line("M37 26Q37 18 31 15", c, 4.500) +
@@ -189,8 +233,8 @@ const DECOR = {
     `<path d="M14 40h34q0 24-17 24T14 40z" fill="${c}"/><rect x="13" y="38" width="36" height="5" rx="2" fill="${c}"/>` + shine("M19 46q1 10 9 14") + `<path d="M25 63h12l3 37H22z" fill="${c}" opacity=".85"/>` },
   vase: { group: "Pottery & objects", name: "Vase", vw: 44, w: 44, h: 98, c: "#2f6f8f", draw: c =>
     `<path d="M17 20h10v10q0 6 8 15 9 12 6 30-3 18-9 25H12q-6-7-9-25-3-18 6-30 8-9 8-15z" fill="${c}"/><rect x="14" y="15" width="16" height="7" rx="2" fill="${c}"/>` + shine("M12 52q-6 14 0 33") + `<path d="M5 68q17 8 34 0" stroke="#fff" stroke-width="2" opacity=".5" fill="none"/>` },
-  candle: { group: "Lamps & light", name: "Candle", vw: 32, w: 32, h: 70, c: "#efe3c8", draw: c =>
-    `<path d="M16 5q10 14 0 23-10-9 0-23z" fill="#ffb93b"/><path d="M16 14q5 7 0 12-5-5 0-12z" fill="#fff1b0"/><path d="M16 27v8" stroke="#3a2a1a" stroke-width="1.5"/><rect x="5" y="33" width="22" height="61" rx="3" fill="${c}"/><ellipse cx="16" cy="34" rx="11" ry="3" fill="#fff" opacity=".4"/><rect x="2" y="92" width="28" height="8" rx="3" fill="#8a6a35"/>` },
+  candle: { group: "Lamps & light", light: true, name: "Candle", vw: 32, w: 32, h: 70, c: "#efe3c8", draw: (c, lit) =>
+    on(lit, `<path d="M16 5q10 14 0 23-10-9 0-23z" fill="#ffb93b"/><path d="M16 14q5 7 0 12-5-5 0-12z" fill="#fff1b0"/>`) + `<path d="M16 27v8" stroke="#3a2a1a" stroke-width="1.5"/><rect x="5" y="33" width="22" height="61" rx="3" fill="${c}"/><ellipse cx="16" cy="34" rx="11" ry="3" fill="#fff" opacity=".4"/><rect x="2" y="92" width="28" height="8" rx="3" fill="#8a6a35"/>` },
   cat: { group: "Statues & curios", name: "Cat statue", vw: 58, w: 52, h: 90, c: "#2d2a2c", draw: c =>
     `<path d="M10 100q-5-30 10-45-6-8-5-22l-1-23 11 11q4-1 8 0l11-11-1 23q1 14-6 22 16 13 11 45z" fill="${c}"/><path d="M38 98q16 0 11-22" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#e9c35a"><ellipse cx="23" cy="33" rx="3" ry="4"/><ellipse cx="35" cy="33" rx="3" ry="4"/></g><path d="M27 42h4l-2 3z" fill="#d98c8c"/><path d="M18 62q10 8 22 0" stroke="#d9ad5f" stroke-width="3" fill="none"/>` },
   bust: { group: "Statues & curios", name: "Bust", vw: 56, w: 54, h: 94, c: "#e6e1d6", draw: c =>
@@ -246,7 +290,7 @@ function decorArt(d, k) {
   const span = el("span.art-svg", { style: `width:${w}px;height:${h}px` });
   // only the drawing text above and a checked colour go in here
   const x = t.bookend ? FLAT : 0, align = t.bookend ? "xMinYMax" : "xMidYMax"; // any rounding slack goes on the far side
-  span.innerHTML = `<svg viewBox="${x} 0 ${t.vw - x} 100" width="100%" height="100%" preserveAspectRatio="${align} meet" aria-hidden="true">${t.draw(decorColor(d))}</svg>`;
+  span.innerHTML = `<svg viewBox="${x} 0 ${t.vw - x} 100" width="100%" height="100%" preserveAspectRatio="${align} meet" aria-hidden="true">${t.draw(decorColor(d), !d.off)}</svg>`;
   if (d.flip) span.style.transform = "scaleX(-1)";
   return span;
 }
