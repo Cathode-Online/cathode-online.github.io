@@ -29,9 +29,11 @@ main{--k:1;width:378px;margin:12px auto;padding:20px 0 6px;background:linear-gra
 .covers .row{display:grid;gap:12px;min-height:calc(160px * var(--k));align-items:end}
 .plank{height:17px;background:linear-gradient(color-mix(in srgb,var(--wood) 75%,white),var(--wood) 35%,color-mix(in srgb,var(--wood) 60%,black));box-shadow:0 10px 14px #0006;border-top:1px solid color-mix(in srgb,var(--wood) 55%,white)}
 .empty{text-align:center;opacity:.8;padding:0 16px}
-body[data-spines=classic] .drawn .name{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;text-transform:none;letter-spacing:0}
-body[data-spines=modern] .drawn .name{font-family:Oswald,Impact,sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.03em}
-body[data-spines=handwritten] .drawn .name{font-family:Caveat,cursive;font-weight:700;text-transform:none;letter-spacing:0}
+/* a book's own typeface (its choices in the edit screen use the same rules) */
+.drawn.f-classic .name,.fonts .f-classic{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;text-transform:none;letter-spacing:0}
+.drawn.f-modern .name,.fonts .f-modern{font-family:Oswald,Impact,sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+.drawn.f-bookish .name,.fonts .f-bookish{font-family:Lora,Georgia,serif;font-weight:600;text-transform:none;letter-spacing:0}
+.drawn.f-handwritten .name,.fonts .f-handwritten{font-family:Caveat,cursive;font-weight:700;text-transform:none;letter-spacing:0}
 .book{flex:none;border:0;padding:0;min-height:0;background:none;position:relative;transition:transform .15s}
 .book:hover,.book:focus-visible{transform:translateY(-7px)}
 
@@ -227,6 +229,8 @@ dialog.crop p.limit{margin:0;font-size:.75rem}
 dialog .swatches button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;min-height:0;font-size:.7rem;border:2px solid transparent;border-radius:8px}
 dialog .swatches button[aria-pressed=true]{border-color:#8a6537;background:#8a653726}
 .swatches i{display:block;width:100%;height:46px;border-radius:3px;background-color:var(--c)}
+.fonts .swatches{grid-template-columns:repeat(3,1fr)}
+.fonts .swatches i{display:flex;align-items:center;justify-content:center;color:var(--ink);font-style:normal;font-size:1.5rem;line-height:1}
 input.slide{-webkit-appearance:none;appearance:none;display:block;width:100%;height:16px;padding:0;margin:10px 0;border:1px solid #8a6537;border-radius:9px}
 input.hue{background:linear-gradient(90deg,var(--match) 0 8%,#f33 16.3%,#ff3 30.3%,#3d3 44.3%,#3dd 58.3%,#36f 72.3%,#d3d 86.2%,#f33)} /* stops follow the slider's -70 to 359 */
 input.strength{background:linear-gradient(90deg,var(--c),var(--paint))}

@@ -28,7 +28,6 @@ function applyLook(s) {
   const vars = { "--bg": c.page, "--wall": c.wall, "--wood": c.wood, "--gold": c.title, "--on-gold": textOn(c.title),
     "--text": textOn(c.page), "--wall-text": textOn(c.wall), "--title-font": TITLE_FONTS[s.titleFont] || TITLE_FONTS.classic };
   for (const [k, v] of Object.entries(vars)) root.setProperty(k, v);
-  document.body.dataset.spines = s.spineStyle || "mixed";
   document.body.dataset.wood = s.woodTexture || "smooth";
   document.body.dataset.wall = s.wallTexture || "smooth";
   document.querySelector("meta[name=theme-color]").content = c.page;
@@ -128,16 +127,21 @@ function designPaint(b) {
   return [color, Math.min(1, (0.2 + (darkSpine ? 0.14 : 0.1) * t) * strength)];
 }
 
+/* a drawn spine's typeface: chosen per book, otherwise one of AUTO_FONTS picked by the title and author */
+const SPINE_FONTS = { classic: "Classic", modern: "Modern", bookish: "Bookish", handwritten: "Handwritten" };
+const AUTO_FONTS = ["classic", "modern", "bookish", "classic"]; // matches .s0 to .s3 in the stylesheet
+const autoStyle = b => hash(b.title + b.author) % 4;
+
 function spineNode(b) {
   const [w, h] = spineSize(b);
   const attrs = { type: "button", title: b.title, "aria-label": b.title + (b.author ? " by " + b.author : "") + (unfinished(b) ? ", bookmarked" : ""), onclick: () => { if (!App.arranging) openBook(b); }, "data-book": b.id };
   if (b.spine) return el("button.book.photo", { ...attrs, style: `width:${w}px;height:${h}px` }, el("img", { src: imageUrl(b.spine), alt: "", loading: "lazy" }), bookmark(b));
-  const style = hash(b.title + b.author) % 4;
+  const style = autoStyle(b), font = Object.hasOwn(SPINE_FONTS, b.font) ? ".f-" + b.font : "";
   const by = (b.author || "").split(",")[0].trim().split(" ").pop();
   const artH = b.cover ? Math.round(h * artShare(b)) : 0;
   // a browser may hold an older decor.js for a few minutes after an update: draw the spine plain until then
   const design = typeof spineDesign === "function" ? spineDesign(b.pattern, ...designPaint(b), scale()) : "";
-  return el("button.book.drawn.s" + style, { ...attrs, style: `width:${w}px;height:${h}px;--c:${colorOf(b)};--ink:${inkOf(b)}` },
+  return el("button.book.drawn.s" + style + font,{ ...attrs, style: `width:${w}px;height:${h}px;--c:${colorOf(b)};--ink:${inkOf(b)}` },
     artH ? el("span.art", { style: `height:${artH}px;background-image:url("${imageUrl(b.cover)}")${artView(b.artCrop, artH)}`, "data-full": artH, "data-usual": Math.round(h * ART) }) : el("span.band"),
     el("span.low" + (design ? ".patterned" : ""), design ? { style: design } : null,
       el("span.name", null, b.title),
@@ -153,7 +157,7 @@ function fitSpines(root = document) {
     const w = parseFloat(spine.style.width), h = parseFloat(spine.style.height);
     if (!name || !spine.clientHeight) continue; // not on screen
     const art = spine.querySelector(".art"), full = art ? Number(art.dataset.full) : 0;
-    const key = [name.textContent, by.textContent, w, h, spine.className, document.body.dataset.spines, full, !!spine.querySelector(".num")].join("|");
+    const key = [name.textContent, by.textContent, w, h, spine.className, full,!!spine.querySelector(".num")].join("|");
     let fit = fitted.get(key);
     if (!fit) {
       const range = document.createRange();
