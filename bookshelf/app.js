@@ -220,8 +220,16 @@ function coverNode(b) {
 }
 
 const SHELF = 340, MAX_ZOOM = 1.5; // width of one shelf in layout pixels; largest enlargement on big screens
+/* What the shelf shows. With "hide private" ticked in the app's menu (App.guest, never saved), books and photo frames
+   that the public page leaves out are left out here too. Arranging always shows everything, so places stay right. */
+function shown(lib) {
+  if (!App.guest || App.arranging) return lib;
+  return { ...lib, books: lib.books.filter(b => !b.hidden),
+    decor: (lib.decor || []).filter(d => !d.kind.startsWith("frame-") || (d.public === true && d.image)) };
+}
+
 function render() {
-  const lib = App.lib, q = $("find").value.trim().toLowerCase();
+  const lib = shown(App.lib), q = $("find").value.trim().toLowerCase();
   const title = lib.settings.title || "My Bookshelf";
   $("title").textContent = title;
   document.title = title;
@@ -261,7 +269,7 @@ function render() {
   main.style.setProperty("--cw", Math.floor(cell - MAX_DEPTH * scale()) + "px"); // its greatest width, leaving room for the pages
   /* decorations appear among the spines only, and not while searching or filtering */
   const decor = spines && !App.narrowed ? (lib.decor || []).filter(d => DECOR[d.kind]) : [];
-  if (decor.length && pinToShelves(lib.books, decor, s.sort)) App.needsSave = true;
+  if (decor.length && pinToShelves(App.lib.books, decor, s.sort)) App.needsSave = true;
   let rows;
   if (spines) rows = layoutShelves(books, decor, width);
   else {
@@ -348,7 +356,7 @@ function fillFilter(select, any, values) {
 }
 
 function openStats() {
-  const books = App.lib.books, perYear = {};
+  const books = shown(App.lib).books, perYear = {};
   let undated = 0;
   for (const b of books) for (const r of (b.reads || []).filter(Boolean)) perYear[r.slice(0, 4)] = (perYear[r.slice(0, 4)] || 0) + 1;
   for (const b of books) if (!(b.reads || []).some(Boolean)) undated++;
