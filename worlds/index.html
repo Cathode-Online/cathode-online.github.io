@@ -22,7 +22,7 @@ button.on{background:var(--fg);color:var(--bg)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
 .t{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:84px;position:relative;overflow:hidden}
 .t.big{grid-row:span 2;grid-column:span 1}
-.t .l{font-size:.68rem;color:var(--mut)}.t .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}.t.big .v{font-size:2.3rem}
+.t .l{font-size:.68rem;color:var(--mut)}.t .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}.t.big .v{font-size:2.3rem}.t .v .pct{font-size:.82rem;color:var(--acc2);margin-left:6px;white-space:nowrap}
 .t .d{font-size:.68rem;color:var(--mut);margin-top:2px}.up{color:var(--good)}
 .t svg{position:absolute;right:0;bottom:0;width:100%;height:40%;opacity:.9}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -178,6 +178,9 @@ function spark(pts,color){if(pts.length<2)return'';var a=pts.map(function(p){ret
  return '<svg viewBox="0 0 100 32" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>'}
 function tile(l,v,d,sp,big){return '<div class="t'+(big?' big':'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="d">'+(d||'')+'</div>'+(sp||'')+'</div>'}
 function delta(a,b,unit){var x=b-a;return x==0?'No change':'<span class="'+(x>0?'up':'')+'">'+(x>0?'▲ +':'▼ ')+x+'</span> '+(unit||'')}
+function favPct(r){ /* share of all visits that favorited: favorites / total visits */
+ if(!(r[1]>0))return'';var p=r[2]/r[1]*100;
+ return ' <span class="pct">'+(p<1?p.toFixed(2):Math.round(p*10)/10)+'% of visits</span>'}
 function render(){
  hideTip();
  var all=D.s,now=Date.now(),cut=now-RH[RANGE]*MS,S=all.filter(function(r){return r[0]*1000>=cut});
@@ -195,7 +198,7 @@ function render(){
  var pl=function(r){return r[5]+r[6]},plv=S.map(pl),T=function(i){return Sx.map(function(r){return[r[0],r[i]]})};
  var peak=plv.length?Math.max.apply(0,plv):0,avg=plv.length?(plv.reduce(function(a,b){return a+b},0)/plv.length):0;
  $('tiles').innerHTML=tile('Total visits',fmt(last[1]),delta(first[1],last[1],'in range'),spark(T(1),css('--acc')),1)
-  +tile('Favorites',fmt(last[2]),delta(first[2],last[2]),spark(T(2),css('--acc2')))
+  +tile('Favorites',fmt(last[2])+favPct(last),delta(first[2],last[2]),spark(T(2),css('--acc2')))
   +tile('Players right now',pl(last),last[5]+' public · '+last[6]+' private')
   +tile('Peak players',peak,'in range')
   +tile('Average players',avg.toFixed(1),'in range')
