@@ -7,7 +7,16 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
    own look, decorations and book order. Only her own app remembers which was open. */
 const App = { lib: { settings: {}, books: [] }, view: store.get("view"), editor: null, shelf: CFG.mode === "edit" ? store.get("shelf") || "" : "" };
 const shelfNow = () => App.shelf ? (App.lib.shelves || []).find(s => s.id === App.shelf) || null : null;
-const settingsNow = () => { const sh = shelfNow(); return sh ? { ...sh.settings, title: sh.name } : App.lib.settings; };
+/* The To Be Read shelf (App.shelf "tbr"): books not started yet. It has its own look and decorations (App.lib.tbr) and
+   otherwise behaves like the main shelf. Friends see it only if she shares it. */
+const tbrNow = () => App.shelf === "tbr" && (CFG.mode === "edit" || !!App.lib.tbr);
+function tbrShelf() {
+  const t = App.lib.tbr || (App.lib.tbr = {});
+  const { title, view, sort, ...look } = App.lib.settings; // it starts with the main shelf's look
+  return Object.assign(t, { id: "tbr", name: "To Be Read", settings: t.settings || structuredClone(look), decor: t.decor || [], look: t.look || {}, sizes: t.sizes || {} });
+}
+const ownShelf = () => shelfNow() || (tbrNow() ? tbrShelf() : null); // the open shelf, unless it is the main one
+const settingsNow = () => { const sh = ownShelf(); return sh ? { ...sh.settings, title: sh.name } : App.lib.settings; };
 
 /* ---------- appearance ---------- */
 const THEMES = {
@@ -66,7 +75,7 @@ const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
 const readings = b => (b.reads || []).map((end, i) => [(b.starts || [])[i] || "", end]).filter(([s, e]) => s || e);
 /* unfinished: no finish date at all, or started again and not yet finished */
 const unfinished = b => !lastRead(b) || readings(b).some(([s, e]) => s && !e);
-const bookmark = b => unfinished(b) ? el("span.bookmark", { "aria-hidden": "true" }, el("i")) : null;
+const bookmark = b => unfinished(b) && !b.tbr ? el("span.bookmark", { "aria-hidden": "true" }, el("i")) : null;
 function readingText([start, end]) {
   if (start && end) return prettyDate(start) + " – " + prettyDate(end);
   return end ? "Finished " + prettyDate(end) : "Started " + prettyDate(start) + ", not finished yet";
@@ -107,7 +116,7 @@ function spineSize(b) {
   return [Math.round(w * k), Math.round(h * k)];
 }
 /* how books are shown (look, sizes) belongs to the open shelf: a decoration-only one, or the main shelf (App.lib) */
-const arrangement = () => shelfNow() || App.lib;
+const arrangement = () => ownShelf() || App.lib;
 /* a book made bigger or smaller (sizes[id]) */
 const ownSize = b => (arrangement().sizes || {})[b.id] || 1;
 
@@ -143,7 +152,7 @@ const autoStyle = b => hash(b.title + b.author) % 4;
 
 function spineNode(b) {
   const [w, h] = spineSize(b);
-  const attrs = { type: "button", title: b.title, "aria-label": b.title + (b.author ? " by " + b.author : "") + (unfinished(b) ? ", bookmarked" : ""), onclick: () => { if (!App.arranging) openBook(b); }, "data-book": b.id };
+  const attrs = { type: "button", title: b.title, "aria-label": b.title + (b.author ? " by " + b.author : "") + (unfinished(b) && !b.tbr ? ", bookmarked" : ""), onclick: () => { if (!App.arranging) openBook(b); }, "data-book": b.id };
   if (b.spine) return el("button.book.photo", { ...attrs, style: `width:${w}px;height:${h}px` }, el("img", { src: imageUrl(b.spine), alt: "", loading: "lazy" }), bookmark(b));
   const style = autoStyle(b), font = Object.hasOwn(SPINE_FONTS, b.font) ? ".f-" + b.font : "";
   const by = (b.author || "").split(",")[0].trim().split(" ").pop();
@@ -252,7 +261,7 @@ function coverNode(b) {
     face.style.width = width + "px";
     face.style.height = width / shape + "px";
   });
-  return el("button.book.cover", { type: "button", "aria-label": b.title + (unfinished(b) ? ", bookmarked" : ""), onclick: () => openBook(b),
+  return el("button.book.cover", { type: "button", "aria-label": b.title + (unfinished(b) && !b.tbr ? ", bookmarked" : ""), onclick: () => openBook(b),
     style: `--c:${colorOf(b)};--d:calc(${depth}px * var(--k,1))` }, face, el("span.hinge"), bookmark(b));
 }
 
@@ -265,27 +274,30 @@ const keepFrame = d => !d.kind.startsWith("frame-") || (d.public === true && d.i
 function shelfBooks(sh, books) {
   const rank = new Map((sh.order || []).map((id, i) => [id, i])), off = new Set(sh.off || []);
   const at = b => rank.has(b.id) ? rank.get(b.id) : 1e9;
-  return books.filter(b => !b.hidden && !off.has(b.id)).sort((a, b) => at(a) - at(b) || (a.added || "").localeCompare(b.added || ""));
+  return books.filter(b => !b.hidden && !b.tbr && !off.has(b.id)).sort((a, b) => at(a) - at(b) || (a.added || "").localeCompare(b.added || ""));
 }
 /* main = true: the main shelf's books whichever shelf is open (for the stats) */
 function shown(lib, main = false) {
   const sh = main ? null : shelfNow(), hide = App.guest && !App.arranging;
   if (sh) return { ...lib, settings: settingsNow(), books: shelfBooks(sh, lib.books), decor: (sh.decor || []).filter(d => !hide || keepFrame(d)) };
-  if (!hide) return lib;
-  return { ...lib, books: lib.books.filter(b => !b.hidden), decor: (lib.decor || []).filter(keepFrame) };
+  if (!main && tbrNow()) return { ...lib, settings: settingsNow(), books: lib.books.filter(b => b.tbr && !(hide && b.hidden)),
+    decor: tbrShelf().decor.filter(d => !hide || keepFrame(d)) };
+  const books = lib.books.filter(b => !b.tbr && !(hide && b.hidden)); // to-be-read books are only on their own shelf
+  return hide ? { ...lib, books, decor: (lib.decor || []).filter(keepFrame) } : { ...lib, books };
 }
 
 /* the shelves she can switch to are listed in the sort drop-down, after the sorts */
 function syncShelfChoices(sh) {
   const sort = $("sort");
   for (const o of [...sort.options]) if (o.dataset.shelf) o.remove();
+  if (CFG.mode === "edit" || App.lib.tbr) sort.append(el("option", { value: "shelf:tbr", "data-shelf": "1" }, "To Be Read"));
   for (const s of App.lib.shelves || []) sort.append(el("option", { value: "shelf:" + s.id, "data-shelf": "1" }, s.name));
-  if (sh) sort.value = "shelf:" + sh.id;
+  if (sh || tbrNow()) sort.value = "shelf:" + App.shelf;
   else if (!SORT[sort.value] || !store.get("sort")) sort.value = SORT[store.get("sort")] ? store.get("sort") : App.lib.settings.sort || "recent";
 }
 
 function render() {
-  if (App.shelf && !shelfNow()) { App.shelf = ""; store.set("shelf", ""); } // that shelf is gone
+  if (App.shelf && !shelfNow() && !tbrNow()) { App.shelf = ""; store.set("shelf", ""); } // that shelf is gone
   const sh = shelfNow();
   if (sh) { // a decoration-only shelf cannot be searched or filtered: it always shows as arranged
     for (const id of ["find", "f-year", "f-rating", "f-series"]) $(id).value = "";
@@ -312,7 +324,7 @@ function render() {
     (!q || [b.title, b.author, b.series].join(" ").toLowerCase().includes(q)) &&
     (!year || (b.reads || []).some(r => r.startsWith(year))) &&
     (!stars_ || (stars_ === "0" ? !b.rating : (b.rating || 0) >= Number(stars_))) &&
-    (!series || seriesKey(b.series) === seriesKey(series))).sort(sh ? () => 0 : SORT[$("sort").value] || SORT.recent);
+    (!series || seriesKey(b.series) === seriesKey(series))).sort(sh ? () => 0 : tbrNow() ? (a, b) => (b.added || "").localeCompare(a.added || "") : SORT[$("sort").value] || SORT.recent);
   const total = lib.books.length === 1 ? "1 book" : lib.books.length + " books";
   $("count").textContent = App.narrowed ? books.length + " of " + total : total;
   $("tools").hidden = false;
@@ -333,7 +345,7 @@ function render() {
   main.style.setProperty("--cw", Math.floor(cell - MAX_DEPTH * scale()) + "px"); // its greatest width, leaving room for the pages
   /* decorations appear among the spines only, and not while searching or filtering */
   const decor = spines && !App.narrowed ? (lib.decor || []).filter(d => DECOR[d.kind]) : [];
-  if (decor.length && pinToShelves(App.lib.books, decor, s.sort)) App.needsSave = true;
+  if (decor.length && pinToShelves(App.lib.books.filter(b => !b.tbr), decor, s.sort)) App.needsSave = true;
   let rows;
   if (spines) rows = layoutShelves(books, decor, width);
   else {
@@ -461,6 +473,14 @@ function openStats() {
 
 function openBook(b) {
   const d = $("sheet");
+  if (b.tbr && App.started) { // to be read: one thing to do with it
+    d.oncancel = null;
+    d.className = "";
+    d.replaceChildren(el("button.close", { type: "button", "aria-label": "Close", onclick: () => d.close() }, "×"), el("h2", null, b.title),
+      el("div.actions", null, el("button.primary", { type: "button", onclick: () => { d.close(); App.started(b); } }, "Started reading")));
+    d.showModal();
+    return;
+  }
   const reads = readings(b).sort((x, y) => (x[1] || x[0]).localeCompare(y[1] || y[0]));
   const parts = [
     el("button.close", { type: "button", "aria-label": "Close", onclick: () => d.close() }, "×"),
