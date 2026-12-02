@@ -163,14 +163,14 @@ label select{width:100%}
 .covers .cover .nocover{width:var(--cw);height:var(--ch)}
 /* Covers as solid books, seen from a little above and to the right: the front, a hinge by the spine, and the pages
    between the boards along the top and the right-hand side. --d is the thickness, from the page count. */
-.covers .cover{--board:color-mix(in srgb,var(--c,#3b302a) 72%,#000);margin-right:var(--d);max-width:calc(100% - var(--d));filter:drop-shadow(2px 2px 3px #000a)}
+.covers .cover,.book.faceout{--board:color-mix(in srgb,var(--c,#3b302a) 72%,#000);margin-right:var(--d);max-width:calc(100% - var(--d));filter:drop-shadow(2px 2px 3px #000a)}
 .covers .cover img{filter:none}
 .covers .cover .nocover{border-radius:0}
-.covers .cover::before,.covers .cover::after{content:"";position:absolute;pointer-events:none}
-.covers .cover::before{left:0;bottom:100%;width:100%;height:var(--d);transform-origin:bottom left;transform:skewX(-45deg);
+.covers .cover::before,.covers .cover::after,.faceout::before,.faceout::after{content:"";position:absolute;pointer-events:none}
+.covers .cover::before,.faceout::before{left:0;bottom:100%;width:100%;height:var(--d);transform-origin:bottom left;transform:skewX(-45deg);
   background:linear-gradient(var(--board) 0 1.5px,transparent 0),linear-gradient(90deg,var(--board) 0 1.5px,transparent 0),
     repeating-linear-gradient(0deg,rgba(90,70,40,.2) 0 .6px,transparent .6px 1.8px),linear-gradient(0deg,#f1e9d7,#cdc0a3)}
-.covers .cover::after{left:100%;top:0;width:var(--d);height:100%;transform-origin:top left;transform:skewY(-45deg);
+.covers .cover::after,.faceout::after{left:100%;top:0;width:var(--d);height:100%;transform-origin:top left;transform:skewY(-45deg);
   background:linear-gradient(270deg,var(--board) 0 1.5px,transparent 0),linear-gradient(0deg,var(--board) 0 1.5px,transparent 0),
     repeating-linear-gradient(90deg,rgba(90,70,40,.24) 0 .6px,transparent .6px 1.8px),linear-gradient(90deg,#d3c6aa,#a39478)}
 .hinge{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0006,#ffffff30 2px,transparent 5px,#0005 8px,#ffffff24 10px,transparent 17px,transparent calc(100% - 4px),#0003)}
@@ -193,6 +193,14 @@ body.arranging .decor.selected{outline:3px solid var(--gold);background:#fff2}
 body.arranging.deco-shelf [data-book]{touch-action:none;cursor:grab;opacity:1;outline:1px dashed var(--gold);outline-offset:1px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.arranging.deco-shelf [data-book].selected{outline:3px solid var(--gold)}
 #tools [hidden]{display:none!important}
+/* face-out and stacked books on decoration-only shelves */
+.book.faceout{flex:none;max-width:none;margin-right:var(--d)}
+.faceout img{width:100%;height:100%;object-fit:cover;filter:none}
+.faceout .nocover{border-radius:0}
+.stack{flex:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.lie{display:block;position:relative;flex:none}
+.lie .bookmark{display:none}
+.arrange-bar button[aria-pressed=true]{background:var(--gold);color:var(--on-gold)}
 /* offline mode */
 .offline-bar{position:sticky;top:0;z-index:4;display:flex;gap:10px;align-items:center;justify-content:center;padding:6px 12px;background:#5a3a12;color:#fff4dd;font-size:.8rem;text-align:center}
 .offline-bar button{flex:none;padding:4px 12px;min-height:0;color:inherit;border-color:#fff4dd}

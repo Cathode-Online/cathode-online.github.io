@@ -153,6 +153,28 @@ function spineNode(b) {
       b.seriesNo ? el("span.num", null, b.seriesNo) : null), bookmark(b));
 }
 
+/* On a decoration-only shelf a book can stand as usual, face out (shelf.look[id] = "face") or lie flat ("flat");
+   flat books next to each other pile into a stack. */
+const FACE = 0.65, STACK = 178; // a facing cover's width / height; the tallest pile on a medium shelf
+const displayOf = b => { const sh = shelfNow(); return (sh && sh.look && sh.look[b.id]) || ""; };
+const faceDepth = b => Math.round(Math.max(5, Math.min(11, (b.pages || 320) / 55)) * scale());
+/* the room a book takes up */
+function bookBox(b) {
+  const [w, h] = spineSize(b), as = displayOf(b);
+  if (as === "flat") return { as, w: h, h: w };
+  if (as === "face") return { as, w: Math.round(h * FACE) + faceDepth(b), h };
+  return { as, w, h };
+}
+function shelfBook(b) {
+  const as = displayOf(b), [w, h] = spineSize(b);
+  if (as === "face") return el("button.book.cover.faceout", { type: "button", title: b.title, "aria-label": b.title + (b.author ? " by " + b.author : ""), "data-book": b.id,
+    onclick: () => { if (!App.arranging) openBook(b); }, style: `width:${Math.round(h * FACE)}px;height:${h}px;--c:${colorOf(b)};--d:${faceDepth(b)}px` }, coverFace(b), el("span.hinge"), bookmark(b));
+  const node = spineNode(b);
+  if (as !== "flat") return node;
+  Object.assign(node.style, { position: "absolute", left: "0", top: "0", transformOrigin: "0 0", transform: `translateY(${w}px) rotate(-90deg)` });
+  return el("span.lie", { style: `width:${h}px;height:${w}px` }, node);
+}
+
 /* Spine lettering is sized by measuring it on screen, so whole titles show in every font and shelf size. */
 const fitted = new Map();
 function fitSpines(root = document) {
@@ -169,10 +191,10 @@ function fitSpines(root = document) {
       const fits = (size, wrap) => {
         name.style.fontSize = size + "px";
         name.style.whiteSpace = wrap ? "normal" : "nowrap";
-        const text = range.getBoundingClientRect();
+        const text = range.getBoundingClientRect(), lying = !!spine.closest(".lie"); // lying flat, measurements are turned
         // the bookcase may be zoomed: bring the measurement back to layout pixels
-        const z = spine.getBoundingClientRect().height / spine.offsetHeight || 1;
-        return text.height / z <= name.clientHeight - 8 && text.width / z <= w - 3;
+        const box = spine.getBoundingClientRect(), z = (lying ? box.width : box.height) / spine.offsetHeight || 1;
+        return (lying ? text.width : text.height) / z <= name.clientHeight - 8 && (lying ? text.height : text.width) / z <= w - 3;
       };
       /* the largest size from 6px up that fits, or 0 */
       const largest = wrap => {
@@ -317,14 +339,19 @@ function render() {
   if (spines && (CFG.mode !== "edit" || ((App.guest || sh) && !App.arranging))) rows = rows.filter(row => row.some(item => item.b));
   if (App.arranging && rows.length && rows[rows.length - 1].length) rows.push([]); // somewhere new to drag to
   while (rows.length < 3) rows.push([]);
-  for (const row of rows)
-    main.append(el("section.shelf", null, el("div.row", { style: spines ? "" : `grid-template-columns:repeat(${per},1fr)` },
-      row.map(item => {
-        if (item.d) return decorNode(item.d, item.fit);
-        const node = (spines ? spineNode : coverNode)(item.b);
-        if (App.arranging && App.selected === item.b.id) node.classList.add("selected"); // a book picked in Edit mode
-        return node;
-      })), el("div.plank")));
+  for (const row of rows) {
+    const things = [];
+    let pile = null, stack = null;
+    for (const item of row) {
+      if (item.d) { things.push(decorNode(item.d, item.fit)); pile = null; continue; }
+      const node = (spines ? shelfBook : coverNode)(item.b);
+      if (App.arranging && App.selected === item.b.id) (node.dataset.book ? node : node.firstChild).classList.add("selected"); // a book picked in Edit mode
+      if (item.pile === null || item.pile === undefined) { things.push(node); pile = null; continue; }
+      if (item.pile !== pile) { pile = item.pile; stack = el("div.stack"); things.push(stack); }
+      stack.append(node);
+    }
+    main.append(el("section.shelf", null, el("div.row", { style: spines ? "" : `grid-template-columns:repeat(${per},1fr)` }, things), el("div.plank")));
+  }
   fitSpines(main);
 }
 
@@ -342,18 +369,22 @@ function layoutShelves(books, decor, width) {
     const need = here.reduce((n, d) => n + decorSize(d, k)[0], 0), margins = 8 * here.length;
     const reserve = here.length ? Math.min(width, need * SQUEEZE + margins) : 0;
     const mine = [];
-    let used = 0;
+    let used = 0, pile = null; // the stack of flat books being built
     while (next < books.length) {
-      const w = spineSize(books[next], k)[0] + 2;
-      if (used + w > width - reserve && (mine.length || here.length)) break;
-      mine.push(books[next++]);
-      used += w;
+      const box = bookBox(books[next]);
+      // a flat book goes on the pile beside it unless that is full or a decoration stands between them
+      const join = box.as === "flat" && pile && pile.h + box.h <= STACK * k && !here.some(d => d.at === mine.length);
+      const add = join ? Math.max(0, box.w - pile.w) : box.w + 2;
+      if (used + add > width - reserve && (mine.length || here.length)) break;
+      pile = box.as !== "flat" ? null : join ? { n: pile.n, w: Math.max(pile.w, box.w), h: pile.h + box.h } : { n: next, w: box.w, h: box.h };
+      mine.push({ b: books[next++], pile: pile ? pile.n : null });
+      used += add;
     }
     const fit = need ? Math.max(0.15, Math.min(1, (width - used - margins - here.length) / need)) : 1;
     const row = [];
     for (let i = 0; i <= mine.length; i++) {
       for (const d of here) if (Math.min(d.at, mine.length) === i) row.push({ d, fit });
-      if (i < mine.length) row.push({ b: mine[i] });
+      if (i < mine.length) row.push(mine[i]);
     }
     rows.push(row);
   }
