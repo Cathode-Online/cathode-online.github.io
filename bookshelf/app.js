@@ -3,7 +3,11 @@
 const CFG = window.BOOKSHELF;
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-const App = { lib: { settings: {}, books: [] }, view: store.get("view"), editor: null };
+/* App.shelf: "" is the main bookshelf; otherwise the id of one of her decoration-only shelves (App.lib.shelves), which has its
+   own look, decorations and book order. Only her own app remembers which was open. */
+const App = { lib: { settings: {}, books: [] }, view: store.get("view"), editor: null, shelf: CFG.mode === "edit" ? store.get("shelf") || "" : "" };
+const shelfNow = () => App.shelf ? (App.lib.shelves || []).find(s => s.id === App.shelf) || null : null;
+const settingsNow = () => { const sh = shelfNow(); return sh ? { ...sh.settings, title: sh.name } : App.lib.settings; };
 
 /* ---------- appearance ---------- */
 const THEMES = {
@@ -22,7 +26,7 @@ function luminance(hex) {
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const textOn = hex => contrast(hex, "#2d1d14") > contrast(hex, "#fbf3e2") ? "#2d1d14" : "#fbf3e2";
 const colorsFor = s => ({ ...(THEMES[s.theme] || THEMES.oak), ...(s.colors || {}) });
-const scale = () => SIZES[App.lib.settings.bookSize] || 1;
+const scale = () => SIZES[settingsNow().bookSize] || 1;
 function applyLook(s) {
   const c = colorsFor(s), root = document.documentElement.style;
   const vars = { "--bg": c.page, "--wall": c.wall, "--wood": c.wood, "--gold": c.title, "--on-gold": textOn(c.title),
@@ -226,19 +230,40 @@ function coverNode(b) {
 const SHELF = 340, MAX_ZOOM = 1.5; // width of one shelf in layout pixels; largest enlargement on big screens
 /* What the shelf shows. With "hide private" ticked in the app's menu (App.guest, never saved), books and photo frames
    that the public page leaves out are left out here too. Arranging always shows everything, so places stay right. */
-function shown(lib) {
-  if (!App.guest || App.arranging) return lib;
-  return { ...lib, books: lib.books.filter(b => !b.hidden),
-    decor: (lib.decor || []).filter(d => !d.kind.startsWith("frame-") || (d.public === true && d.image)) };
+const keepFrame = d => !d.kind.startsWith("frame-") || (d.public === true && d.image);
+/* A decoration-only shelf holds every book that is public and not hidden from that shelf, in the shelf's own order;
+   books added since go at the end. Books hidden from the public are never on it, not even for her. */
+function shelfBooks(sh, books) {
+  const rank = new Map((sh.order || []).map((id, i) => [id, i])), off = new Set(sh.off || []);
+  const at = b => rank.has(b.id) ? rank.get(b.id) : 1e9;
+  return books.filter(b => !b.hidden && !off.has(b.id)).sort((a, b) => at(a) - at(b) || (a.added || "").localeCompare(b.added || ""));
+}
+/* main = true: the main shelf's books whichever shelf is open (for the stats) */
+function shown(lib, main = false) {
+  const sh = main ? null : shelfNow(), hide = App.guest && !App.arranging;
+  if (sh) return { ...lib, settings: settingsNow(), books: shelfBooks(sh, lib.books), decor: (sh.decor || []).filter(d => !hide || keepFrame(d)) };
+  if (!hide) return lib;
+  return { ...lib, books: lib.books.filter(b => !b.hidden), decor: (lib.decor || []).filter(keepFrame) };
+}
+
+/* the shelves she can switch to are listed in the sort drop-down, after the sorts */
+function syncShelfChoices(sh) {
+  const sort = $("sort");
+  for (const o of [...sort.options]) if (o.dataset.shelf) o.remove();
+  for (const s of App.lib.shelves || []) sort.append(el("option", { value: "shelf:" + s.id, "data-shelf": "1" }, s.name));
+  if (sh) sort.value = "shelf:" + sh.id;
+  else if (!SORT[sort.value] || !store.get("sort")) sort.value = SORT[store.get("sort")] ? store.get("sort") : App.lib.settings.sort || "recent";
 }
 
 function render() {
-  const lib = shown(App.lib), q = $("find").value.trim().toLowerCase();
+  if (App.shelf && !shelfNow()) { App.shelf = ""; store.set("shelf", ""); } // that shelf is gone
+  const sh = shelfNow(), lib = shown(App.lib), q = $("find").value.trim().toLowerCase();
   const title = lib.settings.title || "My Bookshelf";
   $("title").textContent = title;
   document.title = title;
-  const s = lib.settings, view = App.view || s.view || "spines";
-  if (!store.get("sort")) $("sort").value = s.sort || "recent";
+  const s = lib.settings, view = sh ? "spines" : App.view || s.view || "spines";
+  syncShelfChoices(sh);
+  document.querySelector("#tools .toggle").hidden = !!sh; // a decoration-only shelf shows spines only
   applyLook(s);
   $("v-spines").setAttribute("aria-pressed", view === "spines");
   $("v-covers").setAttribute("aria-pressed", view === "covers");
@@ -252,7 +277,7 @@ function render() {
     (!q || [b.title, b.author, b.series].join(" ").toLowerCase().includes(q)) &&
     (!year || (b.reads || []).some(r => r.startsWith(year))) &&
     (!stars_ || (stars_ === "0" ? !b.rating : (b.rating || 0) >= Number(stars_))) &&
-    (!series || seriesKey(b.series) === seriesKey(series))).sort(SORT[$("sort").value]);
+    (!series || seriesKey(b.series) === seriesKey(series))).sort(sh ? () => 0 : SORT[$("sort").value] || SORT.recent);
   const total = lib.books.length === 1 ? "1 book" : lib.books.length + " books";
   $("count").textContent = App.narrowed ? books.length + " of " + total : total;
   $("tools").hidden = false;
@@ -283,12 +308,17 @@ function render() {
   if (!books.length && !decor.length) main.append(el("p.empty", null, lib.books.length ? "No book matches that." : "No books on the shelf yet."));
   /* where private books are left out (the public page, or the app's hide-private mode), a shelf left with no books is
      not shown, whatever decorations stand on it */
-  if (spines && (CFG.mode !== "edit" || (App.guest && !App.arranging))) rows = rows.filter(row => row.some(item => item.b));
+  if (spines && (CFG.mode !== "edit" || ((App.guest || sh) && !App.arranging))) rows = rows.filter(row => row.some(item => item.b));
   if (App.arranging && rows.length && rows[rows.length - 1].length) rows.push([]); // somewhere new to drag to
   while (rows.length < 3) rows.push([]);
   for (const row of rows)
     main.append(el("section.shelf", null, el("div.row", { style: spines ? "" : `grid-template-columns:repeat(${per},1fr)` },
-      row.map(item => item.d ? decorNode(item.d, item.fit) : (spines ? spineNode : coverNode)(item.b))), el("div.plank")));
+      row.map(item => {
+        if (item.d) return decorNode(item.d, item.fit);
+        const node = (spines ? spineNode : coverNode)(item.b);
+        if (App.arranging && App.selected === item.b.id) node.classList.add("selected"); // a book picked in Edit mode
+        return node;
+      })), el("div.plank")));
   fitSpines(main);
 }
 
@@ -363,7 +393,7 @@ function fillFilter(select, any, values) {
 }
 
 function openStats() {
-  const books = shown(App.lib).books, perYear = {};
+  const books = shown(App.lib, true).books, perYear = {};
   let undated = 0;
   for (const b of books) for (const r of (b.reads || []).filter(Boolean)) perYear[r.slice(0, 4)] = (perYear[r.slice(0, 4)] || 0) + 1;
   for (const b of books) if (!(b.reads || []).some(Boolean)) undated++;
@@ -453,7 +483,13 @@ async function loadView() {
 
 for (const v of ["spines", "covers"]) $("v-" + v).onclick = () => { App.view = v; store.set("view", v); render(); };
 $("sort").value = SORT[store.get("sort")] ? store.get("sort") : "recent";
-$("sort").onchange = () => { store.set("sort", $("sort").value); render(); };
+$("sort").onchange = () => {
+  const v = $("sort").value;
+  if (v.startsWith("shelf:")) App.shelf = v.slice(6);
+  else { App.shelf = ""; store.set("sort", v); }
+  if (CFG.mode === "edit") store.set("shelf", App.shelf);
+  render();
+};
 $("find").oninput = render;
 $("stats").onclick = openStats;
 $("filter").onclick = () => { $("filters").hidden = !$("filters").hidden; $("filter").setAttribute("aria-expanded", String(!$("filters").hidden)); };
