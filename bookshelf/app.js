@@ -16,6 +16,10 @@ function tbrShelf() {
   return Object.assign(t, { id: "tbr", name: "To Be Read", settings: t.settings || structuredClone(look), decor: t.decor || [], look: t.look || {}, sizes: t.sizes || {} });
 }
 const ownShelf = () => shelfNow() || (tbrNow() ? tbrShelf() : null); // the open shelf, unless it is the main one
+/* Imported (App.shelf "imported", her app only): books added in bulk, waiting for her to check each one. Saving a book
+   there moves it to the bookshelf or to To Be Read. It is listed only while it has books. */
+const importedNow = () => App.shelf === "imported" && CFG.mode === "edit";
+const anyImported = () => (App.lib.books || []).some(b => b.imported);
 const settingsNow = () => { const sh = ownShelf(); return sh ? { ...sh.settings, title: sh.name } : App.lib.settings; };
 
 /* ---------- appearance ---------- */
@@ -75,7 +79,7 @@ const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
 const readings = b => (b.reads || []).map((end, i) => [(b.starts || [])[i] || "", end]).filter(([s, e]) => s || e);
 /* unfinished: no finish date at all, or started again and not yet finished */
 const unfinished = b => !lastRead(b) || readings(b).some(([s, e]) => s && !e);
-const bookmark = b => unfinished(b) && !b.tbr ? el("span.bookmark", { "aria-hidden": "true" }, el("i")) : null;
+const bookmark = b => unfinished(b) && !b.tbr && !b.imported ? el("span.bookmark", { "aria-hidden": "true" }, el("i")) : null;
 function readingText([start, end]) {
   if (start && end) return prettyDate(start) + " – " + prettyDate(end);
   return end ? "Finished " + prettyDate(end) : "Started " + prettyDate(start) + ", not finished yet";
@@ -274,15 +278,16 @@ const keepFrame = d => !d.kind.startsWith("frame-") || (d.public === true && d.i
 function shelfBooks(sh, books) {
   const rank = new Map((sh.order || []).map((id, i) => [id, i])), off = new Set(sh.off || []);
   const at = b => rank.has(b.id) ? rank.get(b.id) : 1e9;
-  return books.filter(b => !b.hidden && !b.tbr && !off.has(b.id)).sort((a, b) => at(a) - at(b) || (a.added || "").localeCompare(b.added || ""));
+  return books.filter(b => !b.hidden && !b.tbr && !b.imported && !off.has(b.id)).sort((a, b) => at(a) - at(b) || (a.added || "").localeCompare(b.added || ""));
 }
 /* main = true: the main shelf's books whichever shelf is open (for the stats) */
 function shown(lib, main = false) {
   const sh = main ? null : shelfNow(), hide = App.guest && !App.arranging;
   if (sh) return { ...lib, settings: settingsNow(), books: shelfBooks(sh, lib.books), decor: (sh.decor || []).filter(d => !hide || keepFrame(d)) };
-  if (!main && tbrNow()) return { ...lib, settings: settingsNow(), books: lib.books.filter(b => b.tbr && !(hide && b.hidden)),
+  if (!main && importedNow()) return { ...lib, settings: { ...lib.settings, title: "Imported" }, books: lib.books.filter(b => b.imported && !(hide && b.hidden)), decor: [] };
+  if (!main && tbrNow()) return { ...lib, settings: settingsNow(), books: lib.books.filter(b => b.tbr && !b.imported && !(hide && b.hidden)),
     decor: tbrShelf().decor.filter(d => !hide || keepFrame(d)) };
-  const books = lib.books.filter(b => !b.tbr && !(hide && b.hidden)); // to-be-read books are only on their own shelf
+  const books = lib.books.filter(b => !b.tbr && !b.imported && !(hide && b.hidden)); // those are only on their own shelves
   return hide ? { ...lib, books, decor: (lib.decor || []).filter(keepFrame) } : { ...lib, books };
 }
 
@@ -291,13 +296,14 @@ function syncShelfChoices(sh) {
   const sort = $("sort");
   for (const o of [...sort.options]) if (o.dataset.shelf) o.remove();
   if (CFG.mode === "edit" || App.lib.tbr) sort.append(el("option", { value: "shelf:tbr", "data-shelf": "1" }, "To Be Read"));
+  if (CFG.mode === "edit" && anyImported()) sort.append(el("option", { value: "shelf:imported", "data-shelf": "1" }, "Imported"));
   for (const s of App.lib.shelves || []) sort.append(el("option", { value: "shelf:" + s.id, "data-shelf": "1" }, s.name));
-  if (sh || tbrNow()) sort.value = "shelf:" + App.shelf;
+  if (sh || tbrNow() || importedNow()) sort.value = "shelf:" + App.shelf;
   else if (!SORT[sort.value] || !store.get("sort")) sort.value = SORT[store.get("sort")] ? store.get("sort") : App.lib.settings.sort || "recent";
 }
 
 function render() {
-  if (App.shelf && !shelfNow() && !tbrNow()) { App.shelf = ""; store.set("shelf", ""); } // that shelf is gone
+  if (App.shelf && !shelfNow() && !tbrNow() && !(importedNow() && anyImported())) { App.shelf = ""; store.set("shelf", ""); } // that shelf is gone
   const sh = shelfNow();
   if (sh) { // a decoration-only shelf cannot be searched or filtered: it always shows as arranged
     for (const id of ["find", "f-year", "f-rating", "f-series"]) $(id).value = "";
@@ -324,7 +330,7 @@ function render() {
     (!q || [b.title, b.author, b.series].join(" ").toLowerCase().includes(q)) &&
     (!year || (b.reads || []).some(r => r.startsWith(year))) &&
     (!stars_ || (stars_ === "0" ? !b.rating : (b.rating || 0) >= Number(stars_))) &&
-    (!series || seriesKey(b.series) === seriesKey(series))).sort(sh ? () => 0 : tbrNow() ? (a, b) => (b.added || "").localeCompare(a.added || "") : SORT[$("sort").value] || SORT.recent);
+    (!series || seriesKey(b.series) === seriesKey(series))).sort(sh ? () => 0 : importedNow() ? SORT.title : tbrNow() ? (a, b) => (b.added || "").localeCompare(a.added || "") : SORT[$("sort").value] || SORT.recent);
   const total = lib.books.length === 1 ? "1 book" : lib.books.length + " books";
   $("count").textContent = App.narrowed ? books.length + " of " + total : total;
   $("tools").hidden = false;
@@ -345,7 +351,7 @@ function render() {
   main.style.setProperty("--cw", Math.floor(cell - MAX_DEPTH * scale()) + "px"); // its greatest width, leaving room for the pages
   /* decorations appear among the spines only, and not while searching or filtering */
   const decor = spines && !App.narrowed ? (lib.decor || []).filter(d => DECOR[d.kind]) : [];
-  if (decor.length && pinToShelves(App.lib.books.filter(b => !b.tbr), decor, s.sort)) App.needsSave = true;
+  if (decor.length && pinToShelves(App.lib.books.filter(b => !b.tbr && !b.imported), decor, s.sort)) App.needsSave = true;
   let rows;
   if (spines) rows = layoutShelves(books, decor, width);
   else {
@@ -473,6 +479,7 @@ function openStats() {
 
 function openBook(b) {
   const d = $("sheet");
+  if (b.imported && App.editor) return App.editor(b); // imported: straight to checking its details
   if (b.tbr && App.started) { // to be read: one thing to do with it
     d.oncancel = null;
     d.className = "";
