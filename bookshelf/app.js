@@ -106,8 +106,10 @@ function spineSize(b) {
   const k = scale() * ownSize(b);
   return [Math.round(w * k), Math.round(h * k)];
 }
-/* a book made bigger or smaller on a decoration-only shelf (shelf.sizes[id]) */
-const ownSize = b => { const sh = shelfNow(); return (sh && sh.sizes && sh.sizes[b.id]) || 1; };
+/* how books are shown (look, sizes) belongs to the open shelf: a decoration-only one, or the main shelf (App.lib) */
+const arrangement = () => shelfNow() || App.lib;
+/* a book made bigger or smaller (sizes[id]) */
+const ownSize = b => (arrangement().sizes || {})[b.id] || 1;
 
 const ART = 0.2, ART_MAX = 0.45; // share of a drawn spine's height the cover picture takes: usually, and at most
 const artShare = b => Math.max(ART, Math.min(ART_MAX, Number(b.artCrop && b.artCrop.h) || ART));
@@ -160,7 +162,7 @@ function spineNode(b) {
    flat books next to each other pile into a stack. */
 const FACE = 0.65, STACK = 178; // a facing cover's width / height; the tallest pile on a medium shelf
 /* "pile" is a flat book that starts a stack of its own, even beside another stack */
-const lookOf = b => { const sh = shelfNow(); return (sh && sh.look && sh.look[b.id]) || ""; };
+const lookOf = b => (arrangement().look || {})[b.id] || "";
 const displayOf = b => lookOf(b) === "pile" ? "flat" : lookOf(b);
 const faceDepth = b => Math.round(Math.max(5, Math.min(11, (b.pages || 320) / 55)) * scale() * ownSize(b));
 /* the room a book takes up */

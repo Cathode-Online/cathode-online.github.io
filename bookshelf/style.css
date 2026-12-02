@@ -200,6 +200,7 @@ body.arranging.deco-shelf [data-book].selected{outline:3px solid var(--gold)}
 .stack{flex:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .lie{display:block;position:relative;flex:none}
 .lie .bookmark{display:none}
+body.arranging [data-book].selected{opacity:1;outline:3px solid var(--gold)}
 .arrange-bar button[aria-pressed=true]{background:var(--gold);color:var(--on-gold)}
 /* offline mode */
 .offline-bar{position:sticky;top:0;z-index:4;display:flex;gap:10px;align-items:center;justify-content:center;padding:6px 12px;background:#5a3a12;color:#fff4dd;font-size:.8rem;text-align:center}
