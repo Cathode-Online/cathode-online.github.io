@@ -192,7 +192,13 @@ body.arranging .decor.selected{outline:3px solid var(--gold);background:#fff2}
 /* on a decoration-only shelf the books can be picked up and moved too */
 body.arranging.deco-shelf [data-book]{touch-action:none;cursor:grab;opacity:1;outline:1px dashed var(--gold);outline-offset:1px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.arranging.deco-shelf [data-book].selected{outline:3px solid var(--gold)}
-#tools .toggle[hidden]{display:none}
+#tools [hidden]{display:none!important}
+/* offline mode */
+.offline-bar{position:sticky;top:0;z-index:4;display:flex;gap:10px;align-items:center;justify-content:center;padding:6px 12px;background:#5a3a12;color:#fff4dd;font-size:.8rem;text-align:center}
+.offline-bar button{flex:none;padding:4px 12px;min-height:0;color:inherit;border-color:#fff4dd}
+dialog.sync{margin:auto;border-radius:14px;width:min(420px,92%)}
+dialog.sync h2{font-size:1.35rem}
+dialog.sync .actions{margin-top:12px}
 .decor img,.drag-ghost img{pointer-events:none}
 .arrange-bar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--cream);color:var(--ink);padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -6px 18px #0008;text-align:center}
 .arrange-bar p{margin:0;font-size:.82rem}

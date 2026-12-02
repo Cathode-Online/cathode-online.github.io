@@ -257,7 +257,13 @@ function syncShelfChoices(sh) {
 
 function render() {
   if (App.shelf && !shelfNow()) { App.shelf = ""; store.set("shelf", ""); } // that shelf is gone
-  const sh = shelfNow(), lib = shown(App.lib), q = $("find").value.trim().toLowerCase();
+  const sh = shelfNow();
+  if (sh) { // a decoration-only shelf cannot be searched or filtered: it always shows as arranged
+    for (const id of ["find", "f-year", "f-rating", "f-series"]) $(id).value = "";
+    $("filters").hidden = true;
+  }
+  $("find").hidden = $("filter").hidden = !!sh;
+  const lib = shown(App.lib), q = $("find").value.trim().toLowerCase();
   const title = lib.settings.title || "My Bookshelf";
   $("title").textContent = title;
   document.title = title;
@@ -500,7 +506,7 @@ addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() =>
 
 if (CFG.mode === "edit") {
   const load = src => new Promise((ok, no) => document.head.append(el("script", { src, onload: ok, onerror: no })));
-  load("crop.js").then(() => load("arrange.js")).then(() => load("edit.js"));
+  load("crop.js").then(() => load("arrange.js")).then(() => load("offline.js")).then(() => load("edit.js"));
 } else {
   loadView();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadView(); });
