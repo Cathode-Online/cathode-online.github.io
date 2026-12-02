@@ -103,8 +103,11 @@ const SORT = {
 function spineSize(b) {
   const h = ({ pocket: 156, paperback: 178, hardcover: 196 }[b.format] || 178) + (hash(b.title) % 9) - 4;
   const w = b.spine && b.spineRatio ? Math.max(18, Math.min(90, h * b.spineRatio)) : Math.max(27, Math.min(64, (b.pages || 320) * 0.09));
-  return [Math.round(w * scale()), Math.round(h * scale())];
+  const k = scale() * ownSize(b);
+  return [Math.round(w * k), Math.round(h * k)];
 }
+/* a book made bigger or smaller on a decoration-only shelf (shelf.sizes[id]) */
+const ownSize = b => { const sh = shelfNow(); return (sh && sh.sizes && sh.sizes[b.id]) || 1; };
 
 const ART = 0.2, ART_MAX = 0.45; // share of a drawn spine's height the cover picture takes: usually, and at most
 const artShare = b => Math.max(ART, Math.min(ART_MAX, Number(b.artCrop && b.artCrop.h) || ART));
@@ -156,8 +159,10 @@ function spineNode(b) {
 /* On a decoration-only shelf a book can stand as usual, face out (shelf.look[id] = "face") or lie flat ("flat");
    flat books next to each other pile into a stack. */
 const FACE = 0.65, STACK = 178; // a facing cover's width / height; the tallest pile on a medium shelf
-const displayOf = b => { const sh = shelfNow(); return (sh && sh.look && sh.look[b.id]) || ""; };
-const faceDepth = b => Math.round(Math.max(5, Math.min(11, (b.pages || 320) / 55)) * scale());
+/* "pile" is a flat book that starts a stack of its own, even beside another stack */
+const lookOf = b => { const sh = shelfNow(); return (sh && sh.look && sh.look[b.id]) || ""; };
+const displayOf = b => lookOf(b) === "pile" ? "flat" : lookOf(b);
+const faceDepth = b => Math.round(Math.max(5, Math.min(11, (b.pages || 320) / 55)) * scale() * ownSize(b));
 /* the room a book takes up */
 function bookBox(b) {
   const [w, h] = spineSize(b), as = displayOf(b);
@@ -373,7 +378,7 @@ function layoutShelves(books, decor, width) {
     while (next < books.length) {
       const box = bookBox(books[next]);
       // a flat book goes on the pile beside it unless that is full or a decoration stands between them
-      const join = box.as === "flat" && pile && pile.h + box.h <= STACK * k && !here.some(d => d.at === mine.length);
+      const join = box.as === "flat" && lookOf(books[next]) !== "pile" && pile && pile.h + box.h <= STACK * k && !here.some(d => d.at === mine.length);
       const add = join ? Math.max(0, box.w - pile.w) : box.w + 2;
       if (used + add > width - reserve && (mine.length || here.length)) break;
       pile = box.as !== "flat" ? null : join ? { n: pile.n, w: Math.max(pile.w, box.w), h: pile.h + box.h } : { n: next, w: box.w, h: box.h };
