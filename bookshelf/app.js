@@ -281,6 +281,9 @@ function render() {
     for (let i = 0; i < books.length; i += per) rows.push(books.slice(i, i + per).map(b => ({ b })));
   }
   if (!books.length && !decor.length) main.append(el("p.empty", null, lib.books.length ? "No book matches that." : "No books on the shelf yet."));
+  /* where private books are left out (the public page, or the app's hide-private mode), a shelf left with no books is
+     not shown, whatever decorations stand on it */
+  if (spines && (CFG.mode !== "edit" || (App.guest && !App.arranging))) rows = rows.filter(row => row.some(item => item.b));
   if (App.arranging && rows.length && rows[rows.length - 1].length) rows.push([]); // somewhere new to drag to
   while (rows.length < 3) rows.push([]);
   for (const row of rows)
