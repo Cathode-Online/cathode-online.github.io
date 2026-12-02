@@ -85,7 +85,7 @@ footer:before{content:"-- end of log --";display:block;margin-bottom:6px;opacity
 </main>
 <script>
 var $=function(i){return document.getElementById(i)},D,RANGE=localStorage.getItem('tr')||'7d',THEME=localStorage.getItem('tt')||'auto';
-var RH={'24h':24,'7d':168,'30d':720,'All':1e9},MS=3600e3,GAP=100*60e3;
+var RH={'1h':1,'5h':5,'12h':12,'24h':24,'7d':168,'30d':720,'All':1e9},MS=3600e3,GAP=100*60e3;
 function pad(n){return n<10?'0'+n:''+n}
 function fmt(n){return Number(n).toLocaleString()}
 function h12(h){return (h%12||12)+(h<12?'a':'p')}
