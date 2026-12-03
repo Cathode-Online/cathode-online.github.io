@@ -484,7 +484,8 @@ function openBook(b) {
     d.oncancel = null;
     d.className = "";
     d.replaceChildren(el("button.close", { type: "button", "aria-label": "Close", onclick: () => d.close() }, "×"), el("h2", null, b.title),
-      el("div.actions", null, el("button.primary", { type: "button", onclick: () => { d.close(); App.started(b); } }, "Started reading")));
+      el("div.actions", null, el("button.primary", { type: "button", onclick: () => { d.close(); App.started(b); } }, "Started reading"),
+        el("button", { type: "button", onclick: () => App.editor(b) }, "Edit book")));
     d.showModal();
     return;
   }
