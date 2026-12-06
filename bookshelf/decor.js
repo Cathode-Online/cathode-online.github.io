@@ -44,7 +44,23 @@ const SPINE_DESIGNS = {
     + `<rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke-width="1"/>` + dot(15.5, 15.5, 0.9) + dot(18.5, 18.5, 0.9)],
   spades: ["Spades", 16, 22, () => `<path d="M8 1C10 6 15 8 15 12A3.6 3.6 0 0 1 8 12.5A3.6 3.6 0 0 1 1 12C1 8 6 6 8 1zM8 12L6 19H10z"/>`],
   skulls: ["Skulls", 18, 20, () => stroke("M3 9A6 6 0 0 1 15 9V13H12V16H6V13H3Z", 1) + dot(6.5, 9, 1.3) + dot(11.5, 9, 1.3) + stroke("M9 11.5V13", 0.8)],
-  dollars: ["Dollars", 14, 16, () => `<text x="7" y="13" font-size="14" font-weight="bold" text-anchor="middle" font-family="Georgia,serif" stroke-width="0">$</text>`]
+  dollars: ["Dollars", 14, 16, () => `<text x="7" y="13" font-size="14" font-weight="bold" text-anchor="middle" font-family="Georgia,serif" stroke-width="0">$</text>`],
+  /* horror, romantasy, villains, thrillers */
+  webs: ["Spiderwebs", 16, 16, () => stroke("M8 8L0 0M8 8L16 0M8 8L0 16M8 8L16 16M8 8V0M8 8V16M8 8H0M8 8H16M8 4.5L10.5 5.5L11.5 8L10.5 10.5L8 11.5L5.5 10.5L4.5 8L5.5 5.5ZM8 1L13 3L15 8L13 13L8 15L3 13L1 8L3 3Z", 0.45)],
+  bats: ["Bats", 24, 14, () => `<path d="M12 4C11 2 10 1 9 0V3C7 4 5 3 1 2C2 5 3 8 6 8C7 7 9 7 10 9L12 12L14 9C15 7 17 7 18 8C21 8 22 5 23 2C19 3 17 4 15 3V0C14 1 13 2 12 4Z"/>`],
+  drips: ["Blood drips", 14, 20, () => `<rect x="0" y="0" width="14" height="3"/>` + stroke("M3 3V11M10 3V8", 2) + dot(3, 12, 1.7) + dot(10, 9.5, 1.5)],
+  roses: ["Roses", 26, 26, c => stroke("M8 8m-1.5 0a1.5 1.5 0 1 1 3 0a3 3 0 1 1-6 0a4.5 4.5 0 1 1 9 0", 0.9) + leaf(15, 14, 1.4, 3.4, -45, c) + leaf(3, 15, 1.4, 3.4, 40, c)
+    + stroke("M20 20m-1 0a1 1 0 1 1 2 0a2 2 0 1 1-4 0a3 3 0 1 1 6 0", 0.8)],
+  sparkles: ["Sparkles", 22, 22, () => `<path d="M6 0Q6.6 5.4 12 6Q6.6 6.6 6 12Q5.4 6.6 0 6Q5.4 5.4 6 0ZM17 12Q17.4 15.6 21 16Q17.4 16.4 17 20Q16.6 16.4 13 16Q16.6 15.6 17 12Z"/>` + dot(17, 4, 0.8) + dot(4, 18, 0.8)],
+  thorns: ["Thorns", 24, 18, () => stroke("M0 9Q6 3 12 9T24 9", 1) + `<path d="M5 5.2L3.5 1.5L7 4.2ZM17 12.8L18.5 16.5L15 13.8Z"/>`],
+  wings: ["Dragon wings", 26, 16, () => { const w = "M0 13C2 6 8 2 13 3C10 5 11 8 8 8C8 10 6 10 5 12C4 12 2 13 0 13Z"; return `<path d="${w}"/><path d="${w}" transform="translate(26 0) scale(-1 1)"/>`; }],
+  spikes: ["Spikes", 10, 14, () => `<path d="M0 14L5 0L10 14Z"/>`],
+  crowns: ["Crowns", 24, 22, () => `<path d="M3 16L2 6L7 10L12 3L17 10L22 6L21 16Z"/><rect x="3" y="17" width="18" height="3"/>`],
+  daggers: ["Daggers", 12, 26, () => `<path d="M6 0L9 14H3Z"/><rect x="1" y="14" width="10" height="2"/><rect x="5" y="16" width="2" height="7"/>` + dot(6, 24.2, 1.4)],
+  snakes: ["Snakes", 26, 20, () => stroke("M1 17C6 17 8 10 13 12C18 14 18 5 23 6", 2.2) + `<path d="M22 3.5L26.5 6L22.5 9.5Z"/>`],
+  prints: ["Fingerprints", 16, 20, () => [[2.5, 4], [4.5, 7], [6.5, 9.5]].map(([rx, ry]) => `<ellipse cx="8" cy="11" rx="${rx}" ry="${ry}" fill="none" stroke-width="0.6"/>`).join("")],
+  keyholes: ["Keyholes", 14, 20, () => `<circle cx="7" cy="7" r="3.4"/><path d="M5.2 9L4 17H10L8.8 9z"/>`],
+  tape: ["Hazard tape", 12, 12, () => stroke("M-1 13L13 -1M-1 1L1 -1M11 13L13 11", 4)]
 };
 /* the CSS that lays a design over a spine, or "" for none; k = shelf size */
 function spineDesign(name, color, opacity, k) {
@@ -241,6 +257,45 @@ const MORE_BOOKENDS = {
     oval(38, 64, 2.500, 2.500, "#000", 'opacity=".15"') + oval(32, 80, 3.500, 3.500, "#000", 'opacity=".15"') + star(19, 56, 8).replace("<path", `<path fill="${c}"`) + star(18, 14, 4).replace("<path", `<path fill="${c}"`))
 };
 
+/* decorations for horror, romantasy, villain and thriller shelves */
+const NEW_DECOR = {
+  "dragon-skull": decoration("Dragons", "Dragon skull", 150, 62, "#d8d0bc", c =>
+    box(14, 93, 118, 7, "#3a2f2a", 1) + rim(path("M110 34C118 16 134 8 148 2C142 14 134 26 128 38Z", c) + path("M4 78C4 66 14 62 26 60L60 48C70 30 92 24 112 30C128 36 140 52 142 72L136 82L116 80L110 92L96 92L92 82L70 84L56 92L40 90L36 80L18 88L8 86Z", c)) +
+    shade("M92 82L70 84L56 92L40 90L36 80L18 88L8 86L4 78L40 70Z", 0.16) + oval(96, 54, 11, 10, "#150d10") + oval(96, 54, 4, 8, "#c0392b", 'opacity=".7"') + oval(14, 76, 3, 2.500, "#150d10") +
+    path("M20 84l3 9 3-9zM30 85l3 10 3-10zM42 86l3 9 3-9zM58 88l3 9 3-9z", "#f3ecd8") + line("M70 50Q76 58 70 68M122 48L112 60L120 70M60 62L74 58", "#150d10", 1.300, 'opacity=".55"') + shine("M64 52Q88 30 112 34")),
+  "dragon-hoard": decoration("Dragons", "Dragon hoard", 130, 56, "#c9a14a", c =>
+    path("M2 100C8 80 24 72 40 60C54 46 76 46 90 60C106 72 122 80 128 100Z", c) + shade("M90 60C106 72 122 80 128 100H70Z", 0.2) +
+    [[28, 80], [52, 66], [70, 54], [88, 70], [104, 88], [16, 94], [58, 90], [80, 92]].map(([x, y]) => oval(x, y, 9, 3.600, "#e6c264", 'stroke="#8a6a35" stroke-width="1"')).join("") +
+    path("M60 52l7-10 7 10-7 10z", "#c0392b") + path("M94 78l5-7 5 7-5 7z", "#2f6f8f") + path("M30 70l4-6 4 6-4 6z", "#3f9a5a") + shine("M30 76Q40 66 52 62")),
+  dagger: decoration("Statues & curios", "Dagger on a stand", 40, 82, "#c9ccd4", c =>
+    path("M20 2L27 56H13Z", c) + shade("M20 2L27 56H20Z", 0.2) + line("M20 10V52", "#000", 1.200, 'opacity=".25"') + box(4, 56, 32, 6, BRASS, 2) + box(17, 62, 6, 22, "#4a2f24", 1) +
+    line("M17 66L23 69M17 72L23 75M17 78L23 81", "#000", 1, 'opacity=".4"') + oval(20, 87, 5, 4.500, BRASS) + box(6, 92, 28, 8, "#2c2a3a", 2)),
+  skull: decoration("Statues & curios", "Skull", 60, 88, "#e6e1d6", c =>
+    path("M30 4C13 4 5 16 5 30C5 40 10 46 14 50V66H46V50C50 46 55 40 55 30C55 16 47 4 30 4Z", c) + shade("M55 30C55 40 50 46 46 50V66H34Q50 50 52 30Z", 0.14) + box(15, 66, 30, 10, c, 2) +
+    oval(20, 34, 7, 8, "#1a1214") + oval(40, 34, 7, 8, "#1a1214") + path("M30 44l-4 9h8z", "#1a1214") + line("M23 66V76M30 66V76M37 66V76", "#1a1214", 1.200) + line("M36 8L33 18L38 24", "#000", 1, 'opacity=".4"') +
+    box(8, 86, 44, 14, "#3a2f2a", 2)),
+  raven: decoration("Statues & curios", "Raven", 72, 74, "#26242c", c =>
+    box(14, 88, 52, 7, "#5a4130", 3) + box(26, 94, 28, 6, "#3a2f2a", 2) + line("M34 70V88M44 70V88", "#111", 2.200) +
+    rim(path("M52 54L72 84L60 86L42 68Z", c) + path("M8 38C14 26 32 20 46 26C60 22 72 32 68 46C64 60 52 68 40 70L34 70C22 66 10 54 8 38Z", c)) + path("M10 30L0 34L10 40Z", "#111") +
+    line("M22 40Q40 36 56 54M26 48Q40 46 50 58", "#fff", 1.200, 'opacity=".22"') + oval(17, 32, 2.200, 2.200, "#f2c14e") + oval(17, 32, 1, 1, "#000")),
+  crown: decoration("Statues & curios", "Crown on a cushion", 86, 60, "#d6ac4c", c =>
+    path("M2 82Q43 72 84 82L86 100H0Z", "#6d2f3c") + shade("M2 82Q43 72 84 82L84 88Q43 78 2 88Z", 0.25) + path("M10 76L5 32L26 52L43 14L60 52L81 32L76 76Z", c) + box(10, 66, 66, 12, c, 2) + shade("M43 14L60 52L81 32L76 76H43Z", 0.14) +
+    [[5, 32], [43, 14], [81, 32]].map(([x, y]) => oval(x, y, 4.200, 4.200, c)).join("") + oval(43, 72, 4.500, 4.500, "#b3263a") + oval(24, 72, 3.200, 3.200, "#2f6f8f") + oval(62, 72, 3.200, 3.200, "#2f6f8f") + shine("M14 62L10 40")),
+  "rose-dome": decoration("Statues & curios", "Rose under glass", 62, 86, "#a8323a", c =>
+    box(4, 90, 54, 10, "#3a2f2a", 3) + line("M31 90V56", "#3f7d4c", 2.200) + leaf(25, 78, 2, 5.500, -50, "#3f7d4c") + leaf(37, 70, 2, 5.500, 50, "#3f7d4c") +
+    oval(31, 48, 9.500, 9, c) + line("M31 48m-4 0a4 4 0 1 1 8 0a6 6 0 1 1-12 0", "#000", 1, 'opacity=".35"') + oval(19, 89, 3, 1.600, c) +
+    path("M10 90V44A21 26 0 0 1 52 44V90Z", "#bfe3f0", 'opacity=".2" stroke="#fff" stroke-opacity=".5" stroke-width="1"') + oval(31, 17, 3.500, 3.500, BRASS) + line("M16 42Q16 30 24 25", "#fff", 2.400, 'opacity=".5"')),
+  potion: decoration("Pottery & objects", "Poison bottle", 50, 76, "#3f9a5a", c =>
+    box(18, 4, 14, 8, "#8a5a33", 2) + box(20, 10, 10, 18, "#cfe3dc", 2) + path("M20 26C4 40 4 70 8 86Q10 98 25 98Q40 98 42 86C46 70 46 40 30 26Z", "#fff", 'opacity=".2"') +
+    path("M7 58Q25 50 43 58C44 68 44 78 42 86Q40 98 25 98Q10 98 8 86C6 78 6 68 7 58Z", c) + box(15, 64, 20, 18, "#e9dcc0", 1) + oval(25, 70, 3.600, 3.600, "#1a1214") + line("M18 78L32 82M32 78L18 82", "#1a1214", 1.400) + shine("M11 46Q8 64 12 82")),
+  candelabra: lamp("Candelabra", 84, 78, "#b9904a", (c, lit) =>
+    on(lit, glow(10, 12, 20, 24) + glow(42, 4, 20, 24) + glow(74, 12, 20, 24)) + box(28, 94, 28, 6, c, 2) + box(39, 48, 6, 48, c, 1) + line("M42 60Q10 62 10 42M42 60Q74 62 74 42M42 60V32", c, 4) +
+    box(5, 38, 10, 4, c, 1) + box(37, 30, 10, 4, c, 1) + box(69, 38, 10, 4, c, 1) + box(7, 18, 6, 20, "#efe3c8", 1) + box(39, 10, 6, 20, "#efe3c8", 1) + box(71, 18, 6, 20, "#efe3c8", 1) +
+    [[10, 6], [42, -2], [74, 6]].map(([x, y]) => on(lit, path(`M${x} ${y + 3}Q${x + 5} ${y + 10} ${x} ${y + 15}Q${x - 5} ${y + 10} ${x} ${y + 3}Z`, "#ffcf75"))).join("")),
+  magnifier: decoration("Pottery & objects", "Magnifying glass", 58, 80, "#b9904a", c =>
+    box(10, 94, 38, 6, "#3a2f2a", 2) + line("M29 56V92", "#4a2f24", 8) + box(25, 52, 8, 6, c, 1) + `<circle cx="29" cy="30" r="24" fill="#bfe3f0" fill-opacity=".2" stroke="${c}" stroke-width="5"/>` + line("M13 24Q15 14 25 10", "#fff", 3, 'opacity=".55"'))
+};
+
 const DECOR = {
   succulent: { group: "Plants", name: "Succulent", vw: 60, w: 54, h: 66, c: "#c8714f", draw: c =>
     [-70, -40, 0, 40, 70].map((a, i) => leaf(30 + a * 0.22, 50 + Math.abs(a) * 0.12, 7, 20, a * 0.8, i % 2 ? "#6f9e78" : "#83b38a")).join("") + leaf(30, 55, 6, 13, 0, "#a5cba0") + pot(c, 10, 68, 40) },
@@ -283,6 +338,7 @@ const DECOR = {
     `<g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"><path d="M7 22C34 14 52 40 40 54C30 65 16 55 22 46C26 40 35 43 32 49"/><path d="M7 92C34 98 52 78 42 66C34 58 22 64 26 72C29 77 37 75 35 70"/></g><rect x="2" y="6" width="8" height="94" rx="2" fill="${c}"/><rect x="2" y="93" width="46" height="7" rx="2" fill="${c}"/>` + shine("M5 12v76") },
   ...MORE_DECOR,
   ...MORE_BOOKENDS,
+  ...NEW_DECOR,
   "frame-wood": { group: "Photo frames", name: "Wood frame", frame: true, c: "#8a5a33" },
   "frame-gold": { group: "Photo frames", name: "Gold frame", frame: true, c: "#c9a14a" },
   "frame-oval": { group: "Photo frames", name: "Oval frame", frame: true, oval: true, c: "#b08a45" }
