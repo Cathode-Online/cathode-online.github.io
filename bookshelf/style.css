@@ -208,6 +208,10 @@ body.arranging [data-book].selected{opacity:1;outline:3px solid var(--gold)}
 /* offline mode */
 .offline-bar{position:sticky;top:0;z-index:4;display:flex;gap:10px;align-items:center;justify-content:center;padding:6px 12px;background:#5a3a12;color:#fff4dd;font-size:.8rem;text-align:center}
 .offline-bar button{flex:none;padding:4px 12px;min-height:0;color:inherit;border-color:#fff4dd}
+.reconnect{padding:8px 14px;background:var(--cream);color:var(--ink);font-size:.85rem;text-align:center}
+.reconnect p{margin:2px 0}
+.reconnect summary{cursor:pointer;text-decoration:underline;padding:4px}
+.reconnect ol{text-align:left;max-width:340px;margin:6px auto;padding-left:22px}
 dialog.sync{margin:auto;border-radius:14px;width:min(420px,92%)}
 dialog.sync h2{font-size:1.35rem}
 dialog.sync .actions{margin-top:12px}
