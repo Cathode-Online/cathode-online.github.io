@@ -13,7 +13,23 @@ const tbrNow = () => App.shelf === "tbr" && (CFG.mode === "edit" || !!App.lib.tb
 function tbrShelf() {
   const t = App.lib.tbr || (App.lib.tbr = {});
   const { title, view, sort, ...look } = App.lib.settings; // it starts with the main shelf's look
-  return Object.assign(t, { id: "tbr", name: "To Be Read", settings: t.settings || structuredClone(look), decor: t.decor || [], look: t.look || {}, sizes: t.sizes || {} });
+  return Object.assign(t, { id: "tbr", name: "To Be Read", settings: t.settings || structuredClone(look), decor: t.decor || [], look: t.look || {}, sizes: t.sizes || {}, rows: t.rows || [] });
+}
+/* Her priority order on To Be Read is kept as rows, one list of books per shelf; an empty one is a gap.
+   Books not placed yet go at the end of the last one. */
+const tbrPlaces = () => {
+  const at = new Map();
+  tbrShelf().rows.forEach((row, shelf) => row.forEach(id => at.set(id, { shelf, n: at.size })));
+  return at;
+};
+function tbrSort() {
+  const at = tbrPlaces(), n = b => at.has(b.id) ? at.get(b.id).n : 1e9, added = b => b.added || "";
+  return (a, b) => at.size ? n(a) - n(b) || added(a).localeCompare(added(b)) : added(b).localeCompare(added(a));
+}
+/* which shelf each book belongs on, or null to let the books flow */
+function tbrGroups() {
+  const at = tbrPlaces(), last = tbrShelf().rows.length - 1;
+  return at.size ? b => at.has(b.id) ? at.get(b.id).shelf : last : null;
 }
 const ownShelf = () => shelfNow() || (tbrNow() ? tbrShelf() : null); // the open shelf, unless it is the main one
 /* Imported (App.shelf "imported", her app only): books added in bulk, waiting for her to check each one. Saving a book
@@ -330,7 +346,7 @@ function render() {
     (!q || [b.title, b.author, b.series].join(" ").toLowerCase().includes(q)) &&
     (!year || (b.reads || []).some(r => r.startsWith(year))) &&
     (!stars_ || (stars_ === "0" ? !b.rating : (b.rating || 0) >= Number(stars_))) &&
-    (!series || seriesKey(b.series) === seriesKey(series))).sort(sh ? () => 0 : importedNow() ? SORT.title : tbrNow() ? (a, b) => (b.added || "").localeCompare(a.added || "") : SORT[$("sort").value] || SORT.recent);
+    (!series || seriesKey(b.series) === seriesKey(series))).sort(sh ? () => 0 : importedNow() ? SORT.title : tbrNow() ? tbrSort() : SORT[$("sort").value] || SORT.recent);
   const total = lib.books.length === 1 ? "1 book" : lib.books.length + " books";
   $("count").textContent = App.narrowed ? books.length + " of " + total : total;
   $("tools").hidden = false;
@@ -353,7 +369,7 @@ function render() {
   const decor = spines && !App.narrowed ? (lib.decor || []).filter(d => DECOR[d.kind]) : [];
   if (decor.length && pinToShelves(App.lib.books.filter(b => !b.tbr && !b.imported), decor, s.sort)) App.needsSave = true;
   let rows;
-  if (spines) rows = layoutShelves(books, decor, width);
+  if (spines) rows = layoutShelves(books, decor, width, tbrNow() && !App.narrowed ? tbrGroups() : null);
   else {
     rows = [];
     for (let i = 0; i < books.length; i += per) rows.push(books.slice(i, i + per).map(b => ({ b })));
@@ -362,9 +378,11 @@ function render() {
   /* where private books are left out (the public page, or the app's hide-private mode), a shelf left with no books is
      not shown, whatever decorations stand on it */
   if (spines && (CFG.mode !== "edit" || ((App.guest || sh) && !App.arranging))) rows = rows.filter(row => row.some(item => item.b));
-  if (App.arranging && rows.length && rows[rows.length - 1].length) rows.push([]); // somewhere new to drag to
+  // somewhere new to drag to; on To Be Read two, so that she can leave a gap
+  if (App.arranging && tbrNow()) while (rows.length < 2 || rows[rows.length - 1].length || rows[rows.length - 2].length) rows.push([]);
+  else if (App.arranging && rows.length && rows[rows.length - 1].length) rows.push([]);
   while (rows.length < 3) rows.push([]);
-  for (const row of rows) {
+  for (const [index, row] of rows.entries()) {
     const things = [];
     let pile = null, stack = null;
     for (const item of row) {
@@ -376,6 +394,8 @@ function render() {
       stack.append(node);
     }
     main.append(el("section.shelf", null, el("div.row", { style: spines ? "" : `grid-template-columns:repeat(${per},1fr)` }, things), el("div.plank")));
+    if (App.arranging && tbrNow() && !row.length && rows.slice(index + 1).some(r => r.some(item => item.b)))
+      main.lastChild.append(el("button.gap-remove", { type: "button", onclick: () => Arrange.closeGap(index) }, "Remove empty shelf"));
   }
   fitSpines(main);
 }
@@ -385,10 +405,10 @@ function render() {
    themselves: if space is short they shrink a little to keep books beside them, then books move on, and only
    decorations that cannot fit on one shelf together shrink further. */
 const AT_END = 999, SQUEEZE = 0.75; // how far a decoration shrinks before a book is moved to the next shelf
-function layoutShelves(books, decor, width) {
+function layoutShelves(books, decor, width, group = null) {
   const k = scale(), rows = [];
   const lastShelf = decor.reduce((n, d) => Math.max(n, d.shelf), -1);
-  let next = 0;
+  let next = 0, g = 0; // g: the group of books (her To Be Read shelves) now being placed
   for (let shelf = 0; next < books.length || shelf <= lastShelf; shelf++) {
     const here = decor.filter(d => d.shelf === shelf).sort((a, b) => a.at - b.at);
     const need = here.reduce((n, d) => n + decorSize(d, k)[0], 0), margins = 8 * here.length;
@@ -396,6 +416,7 @@ function layoutShelves(books, decor, width) {
     const mine = [];
     let used = 0, pile = null; // the stack of flat books being built
     while (next < books.length) {
+      if (group && group(books[next]) > g) break;
       const box = bookBox(books[next]);
       // a flat book goes on the pile beside it unless that is full or a decoration stands between them
       const join = box.as === "flat" && lookOf(books[next]) !== "pile" && pile && pile.h + box.h <= STACK * k && !here.some(d => d.at === mine.length);
@@ -405,6 +426,7 @@ function layoutShelves(books, decor, width) {
       mine.push({ b: books[next++], pile: pile ? pile.n : null });
       used += add;
     }
+    if (group && !(next < books.length && group(books[next]) <= g)) g++; // a group too long for one shelf carries on below
     const fit = need ? Math.max(0.15, Math.min(1, (width - used - margins - here.length) / need)) : 1;
     const row = [];
     for (let i = 0; i <= mine.length; i++) {

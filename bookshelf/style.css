@@ -24,7 +24,8 @@ input,textarea{background:#fffaf0;color:var(--ink);border:1px solid #b99b72;bord
 
 /* bookcase */
 main{--k:1;width:378px;margin:12px auto;padding:20px 0 6px;background:linear-gradient(90deg,color-mix(in srgb,var(--wall) 78%,black),var(--wall) 12%,var(--wall) 88%,color-mix(in srgb,var(--wall) 78%,black));color:var(--wall-text);border:solid color-mix(in srgb,var(--wood) 75%,black);border-width:8px 5px;box-shadow:0 14px 30px #0008}
-.shelf{margin-bottom:22px}
+.shelf{margin-bottom:22px;position:relative}
+.gap-remove{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);opacity:.9}
 .row{display:flex;align-items:flex-end;gap:2px;min-height:calc(206px * var(--k));padding:0 14px}
 .covers .row{display:grid;gap:12px;min-height:calc(160px * var(--k));align-items:end}
 .plank{height:17px;background:linear-gradient(color-mix(in srgb,var(--wood) 75%,white),var(--wood) 35%,color-mix(in srgb,var(--wood) 60%,black));box-shadow:0 10px 14px #0006;border-top:1px solid color-mix(in srgb,var(--wood) 55%,white)}
