@@ -22,7 +22,29 @@ const SPINE_DESIGNS = {
   hearts: ["Hearts", 22, 26, () => heart(6, 7, 4.6) + heart(17, 20, 3.4)],
   flowers: ["Flowers", 24, 28, () => flower(7, 7, 3.4) + flower(18, 21, 2.5)],
   vines: ["Vines", 22, 34, c => stroke("M11 0C5 9 17 25 11 34", 1) + leaf(7, 8, 2, 4.6, -55, c) + leaf(15, 17, 2, 4.6, 55, c) + leaf(7.5, 27, 2, 4.6, -55, c)],
-  moons: ["Moons", 26, 34, () => `<path d="M10 3a7 7 0 1 0 7 11a6 6 0 0 1-7-11z"/>` + star(20, 26, 3.2) + dot(5, 28, 0.9) + dot(21, 7, 0.9)]
+  moons: ["Moons", 26, 34, () => `<path d="M10 3a7 7 0 1 0 7 11a6 6 0 0 1-7-11z"/>` + star(20, 26, 3.2) + dot(5, 28, 0.9) + dot(21, 7, 0.9)],
+  /* dragons and grit */
+  scales: ["Scales", 12, 12, () => stroke("M0 6A6 6 0 0 1 12 6M-6 12A6 6 0 0 1 6 12M6 12A6 6 0 0 1 18 12", 1)],
+  dragon: ["Dragon scales", 16, 16, () => stroke("M0 8A8 8 0 0 1 16 8M3 8A5 5 0 0 1 13 8M-8 16A8 8 0 0 1 8 16M-5 16A5 5 0 0 1 5 16M8 16A8 8 0 0 1 24 16M11 16A5 5 0 0 1 21 16", 1)],
+  claws: ["Claw marks", 16, 18, () => stroke("M1 0Q5 9 2 18M6.5 0Q10.5 9 7.5 18M12 0Q16 9 13 18", 1.3)],
+  flames: ["Flames", 14, 20, () => `<path d="M7 1C9 6 12 8 12 13A5 5 0 0 1 2 13C2 10 4 9 5 6C6 8 6 9 7 9C6 6 6 4 7 1z"/>`],
+  fangs: ["Fangs", 14, 12, () => `<path d="M1 0L4 10L7 0zM8 0L11 10L14 0z"/>`],
+  eyes: ["Dragon eyes", 22, 14, () => `<path d="M1 7Q11 -1 21 7Q11 15 1 7z" fill="none" stroke-width="1"/><path d="M11 2.5Q13 7 11 11.5Q9 7 11 2.5z"/>`],
+  cracks: ["Cracks", 22, 14, () => stroke("M0 3L6 6L10 2L15 7L22 4M15 7L14 13M6 6L5 12", 0.9)],
+  grit: ["Grit", 16, 16, () => dot(2, 3, 0.6) + dot(9, 2, 0.8) + dot(13, 7, 0.5) + dot(5, 9, 0.7) + dot(11, 13, 0.6) + dot(2, 14, 0.5) + dot(8, 7, 0.4)],
+  barbed: ["Barbed wire", 20, 12, () => stroke("M0 6Q5 2 10 6T20 6", 1) + stroke("M3 2L7 9M7 2L3 9M13 3L17 10M17 3L13 10", 0.9)],
+  bullets: ["Bullets", 10, 22, () => `<path d="M2 22V9Q5 0 8 9V22z"/>`],
+  hatch: ["Crosshatch", 8, 8, () => stroke("M0 0L8 8M8 0L0 8", 0.8)],
+  rivets: ["Rivets", 12, 12, () => dot(6, 6, 1.8) + `<circle cx="6" cy="6" r="3.8" fill="none" stroke-width="0.6"/>`],
+  chains: ["Chains", 16, 24, () => `<ellipse cx="8" cy="6" rx="3.5" ry="6" fill="none" stroke-width="1.2"/>` + stroke("M8 13V23", 2.2)],
+  /* the mob */
+  pinstripes: ["Pinstripes", 6, 6, () => stroke("M3 -1V7", 0.7)],
+  fedoras: ["Fedoras", 20, 16, () => `<ellipse cx="10" cy="11" rx="9" ry="2.6"/><path d="M4.5 10Q4.5 2 10 2Q15.5 2 15.5 10z"/>`],
+  dice: ["Dice", 22, 22, () => `<rect x="2" y="2" width="10" height="10" rx="2" fill="none" stroke-width="1"/>` + dot(5, 5, 1) + dot(7, 7, 1) + dot(9, 9, 1)
+    + `<rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke-width="1"/>` + dot(15.5, 15.5, 0.9) + dot(18.5, 18.5, 0.9)],
+  spades: ["Spades", 16, 22, () => `<path d="M8 1C10 6 15 8 15 12A3.6 3.6 0 0 1 8 12.5A3.6 3.6 0 0 1 1 12C1 8 6 6 8 1zM8 12L6 19H10z"/>`],
+  skulls: ["Skulls", 18, 20, () => stroke("M3 9A6 6 0 0 1 15 9V13H12V16H6V13H3Z", 1) + dot(6.5, 9, 1.3) + dot(11.5, 9, 1.3) + stroke("M9 11.5V13", 0.8)],
+  dollars: ["Dollars", 14, 16, () => `<text x="7" y="13" font-size="14" font-weight="bold" text-anchor="middle" font-family="Georgia,serif" stroke-width="0">$</text>`]
 };
 /* the CSS that lays a design over a spine, or "" for none; k = shelf size */
 function spineDesign(name, color, opacity, k) {
