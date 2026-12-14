@@ -13,7 +13,7 @@ const tbrNow = () => App.shelf === "tbr" && (CFG.mode === "edit" || !!App.lib.tb
 function tbrShelf() {
   const t = App.lib.tbr || (App.lib.tbr = {});
   const { title, view, sort, ...look } = App.lib.settings; // it starts with the main shelf's look
-  return Object.assign(t, { id: "tbr", name: "To Be Read", settings: t.settings || structuredClone(look), decor: t.decor || [], look: t.look || {}, sizes: t.sizes || {}, rows: t.rows || [] });
+  return Object.assign(t, { id: "tbr", name: "To Be Read", settings: t.settings || structuredClone(look), decor: t.decor || [], look: t.look || {}, sizes: t.sizes || {}, heights: t.heights || {}, rows: t.rows || [] });
 }
 /* Her priority order on To Be Read is kept as rows, one list of books per shelf; an empty one is a gap.
    Books not placed yet go at the end of the last one. */
@@ -133,12 +133,14 @@ function spineSize(b) {
   const h = ({ pocket: 156, paperback: 178, hardcover: 196 }[b.format] || 178) + (hash(b.title) % 9) - 4;
   const w = b.spine && b.spineRatio ? Math.max(18, Math.min(90, h * b.spineRatio)) : Math.max(27, Math.min(64, (b.pages || 320) * 0.09));
   const k = scale() * ownSize(b);
-  return [Math.round(w * k), Math.round(h * k)];
+  return [Math.round(w * k), Math.round(h * k * ownHeight(b))];
 }
 /* how books are shown (look, sizes) belongs to the open shelf: a decoration-only one, or the main shelf (App.lib) */
 const arrangement = () => ownShelf() || App.lib;
 /* a book made bigger or smaller (sizes[id]) */
 const ownSize = b => (arrangement().sizes || {})[b.id] || 1;
+/* a book made taller or shorter only (heights[id]) */
+const ownHeight = b => (arrangement().heights || {})[b.id] || 1;
 
 const ART = 0.2, ART_MAX = 0.45; // share of a drawn spine's height the cover picture takes: usually, and at most
 const artShare = b => Math.max(ART, Math.min(ART_MAX, Number(b.artCrop && b.artCrop.h) || ART));
