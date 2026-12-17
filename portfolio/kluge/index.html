@@ -17,7 +17,7 @@
 <li>Built weekly reports on what was working.</li></ul></div>
 <h2>Community systems</h2>
 <p class="mut">Client, game and server names are redacted.</p>
-<div class="gal"><figure><img src="../img/sample-1.png" alt="Redacted Discord server layout showing categories and channels" loading="lazy"><figcaption>A full Discord server I built from start to finish, with bots and integrations.</figcaption></figure><figure><img src="../img/sample-2.png" alt="Redacted level-roles graphic made for a community" loading="lazy"><figcaption>Level roles: an engagement system I built.</figcaption></figure><figure><img src="../img/update.png" alt="Redacted Discord update announcement with patch notes" loading="lazy"><figcaption>Update announcement (patch notes) posted to the community.</figcaption></figure></div>
+<div class="gal"><figure><button type="button" class="zoom" aria-label="Enlarge image: Redacted Discord server layout showing categories and channels"><img src="../img/sample-1.png" alt="Redacted Discord server layout showing categories and channels" loading="lazy"></button><figcaption>A full Discord server I built from start to finish, with bots and integrations.</figcaption></figure><figure><button type="button" class="zoom" aria-label="Enlarge image: Redacted level-roles graphic made for a community"><img src="../img/sample-2.png" alt="Redacted level-roles graphic made for a community" loading="lazy"></button><figcaption>Level roles: an engagement system I built.</figcaption></figure><figure><button type="button" class="zoom" aria-label="Enlarge image: Redacted Discord update announcement with patch notes"><img src="../img/update.png" alt="Redacted Discord update announcement with patch notes" loading="lazy"></button><figcaption>Update announcement (patch notes) posted to the community.</figcaption></figure></div>
 <h2>QA</h2>
 <ul class="tags"><li>Written QA procedures</li><li>Jira P0 to P4 reports</li><li>Perfetto</li><li>RenderDoc</li><li>Closed beta tests: Zombie Survivor, Skate and Jump, Swarm Rush</li></ul>
 <p><a href="../about/">Full work history</a></p>
@@ -25,4 +25,11 @@
 <h2>Contact the front desk</h2>
 <p><a class="btn" href="mailto:Pasta221@gmail.com">Email</a><a class="btn" href="https://www.linkedin.com/in/ethan-macbain" rel="noopener">LinkedIn</a></p>
 <footer>Cathode Online is a personal portfolio brand. The person and the work are real.</footer>
-</main></body></html>
+</main>
+<dialog class="lb" id="lb"><button type="button" class="lb-x" aria-label="Close">&times;</button><img alt=""><p></p></dialog>
+<script>
+(function(){var d=document.getElementById("lb");if(!d||!d.showModal)return;var im=d.querySelector("img"),cp=d.querySelector("p");
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".zoom");if(b){var s=b.querySelector("img");im.src=s.currentSrc||s.src;im.alt=s.alt;var f=b.parentNode.querySelector("figcaption");cp.textContent=f?f.textContent:"";d.showModal();d.scrollTop=0;return}
+if(e.target===d||e.target.closest(".lb-x"))d.close()});})();
+</script>
+</body></html>

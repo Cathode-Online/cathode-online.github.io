@@ -45,4 +45,11 @@
 <h2>Contact the front desk</h2>
 <p><a class="btn" href="mailto:Pasta221@gmail.com">Email</a><a class="btn" href="https://www.linkedin.com/in/ethan-macbain" rel="noopener">LinkedIn</a></p>
 <footer>Cathode Online is a personal portfolio brand. The person and the work are real.</footer>
-</main></body></html>
+</main>
+<dialog class="lb" id="lb"><button type="button" class="lb-x" aria-label="Close">&times;</button><img alt=""><p></p></dialog>
+<script>
+(function(){var d=document.getElementById("lb");if(!d||!d.showModal)return;var im=d.querySelector("img"),cp=d.querySelector("p");
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".zoom");if(b){var s=b.querySelector("img");im.src=s.currentSrc||s.src;im.alt=s.alt;var f=b.parentNode.querySelector("figcaption");cp.textContent=f?f.textContent:"";d.showModal();d.scrollTop=0;return}
+if(e.target===d||e.target.closest(".lb-x"))d.close()});})();
+</script>
+</body></html>

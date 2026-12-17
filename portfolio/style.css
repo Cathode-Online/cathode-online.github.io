@@ -36,6 +36,13 @@ h2:before{content:"> ";color:var(--acc2)}
 .gal figure{margin:0;border:1px solid var(--line);background:var(--card);padding:8px}
 .gal img{width:100%;height:auto;display:block;background:#000}
 .gal figcaption{color:var(--mut);font-size:.875rem;margin-top:6px}
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.zoom:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+dialog.lb{border:1px solid var(--fg);background:var(--card);color:var(--tx);padding:10px;max-width:96vw;max-height:96vh;overflow:auto}
+dialog.lb::backdrop{background:rgba(0,0,0,.88)}
+dialog.lb img{display:block;max-width:90vw;min-width:min(90vw,480px);height:auto;margin:0 auto;background:#000}
+.lb-x{display:block;margin:0 0 8px auto;min-width:44px;min-height:44px;font:inherit;font-size:1.4rem;border:1px solid var(--fg);background:var(--card);color:var(--fg);cursor:pointer}
+.lb-x:hover,.lb-x:focus-visible{background:var(--fg);color:var(--bg);outline:none}
+dialog.lb p{margin:8px 0 0;color:var(--mut);font-size:.875rem}
 .tags{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:10px 0}
 .tags li{border:1px solid var(--line);background:var(--card);padding:3px 10px;color:var(--tx)}
 .cta{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0}
