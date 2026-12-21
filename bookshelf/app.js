@@ -523,7 +523,7 @@ function openBook(b) {
         b.author ? el("p.author", null, b.author) : null,
         b.series ? el("p", null, b.series + (b.seriesNo ? " · book " + b.seriesNo : "")) : null,
         b.rating ? el("p.stars", { "aria-label": b.rating + " of 5 stars" }, stars(b.rating)) : null,
-        el("p.meta", null, [b.year && "Published " + b.year, b.pages && b.pages + " pages"].filter(Boolean).join(" · ")))),
+        el("p.meta", null, [b.year && "Published " + b.year, b.pages && b.pages + " pages", b.physical === false ? "Digital copy" : "Physical copy"].filter(Boolean).join(" · ")))),
     reads.length ? el("div", null, el("h3", null, "Reading dates"), el("ul", null, reads.map(r => el("li", null, readingText(r))))) : null,
     b.notes ? el("div", null, el("h3", null, "Notes"), el("p.notes", null, b.notes)) : null,
     b.google ? el("p.meta", null, el("a", { href: "https://books.google.com/books?id=" + encodeURIComponent(b.google), target: "_blank", rel: "noopener" }, "View on Google Books")) : null,
