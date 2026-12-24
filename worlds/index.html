@@ -195,18 +195,19 @@ function render(){
  var age=Math.round((now-last[0]*1000)/60000),ok=age<20&&!D.warning;
  $('pill').innerHTML='<span class="dot'+(ok?'':' bad')+'"></span>'+(ok?'Logging':'Not logging')+' · last sample '+(age<90?age+' min':Math.round(age/60)+' h')+' ago';
  $('warn').hidden=!D.warning;$('warn').textContent=D.warning||'';
- /* not published yet: VRChat reports 0 for these, so leave them blank */
- var priv=m.stage==='private',z=function(v){return priv&&!Number(v)?'&mdash;':v},zd=function(v,d){return priv&&!Number(v)?'':d};
  var pl=function(r){return r[5]+r[6]},plv=S.map(pl),T=function(i){return Sx.map(function(r){return[r[0],r[i]]})};
  var peak=plv.length?Math.max.apply(0,plv):0,avg=plv.length?(plv.reduce(function(a,b){return a+b},0)/plv.length):0;
  $('tiles').innerHTML=tile('Total visits',fmt(last[1]),delta(first[1],last[1],'in range'),spark(T(1),css('--acc')),1)
-  +tile('Favorites',z(last[2])+(priv&&!last[2]?'':favPct(last)),zd(last[2],delta(first[2],last[2])),zd(last[2],spark(T(2),css('--acc2'))))
-  +tile('Players right now',z(pl(last)),zd(pl(last),last[5]+' public · '+last[6]+' private'))
-  +tile('Peak players',z(peak),zd(peak,'in range'))
-  +tile('Average players',z(avg?avg.toFixed(1):0),zd(avg,'in range'))
-  +tile('Heat',z(last[4]),zd(last[4],delta(first[4],last[4])))
-  +tile('Popularity',z(last[3]),zd(last[3],delta(first[3],last[3])))
-  +tile('Capacity',m.capacity||'?','recommended '+(m.rec||'?'));
+  +tile('Favorites',fmt(last[2])+favPct(last),delta(first[2],last[2]),spark(T(2),css('--acc2')))
+  +tile('Players right now',pl(last),last[5]+' public · '+last[6]+' private')
+  +tile('Peak players',peak,'in range')
+  +tile('Average players',avg.toFixed(1),'in range')
+  +tile('Heat',last[4],delta(first[4],last[4]))
+  +tile('Popularity',last[3],delta(first[3],last[3]))
+  +tile('Capacity',m.capacity||'&mdash;','recommended '+(m.rec||'&mdash;'))
+  +tile('Created',day(m.created)||'&mdash;')
+  +tile('In Community Labs since',day(m.labs_date)||'&mdash;')
+  +tile('Published',day(m.pub_date)||'&mdash;');
  line('c_visits',[{pts:T(1).map(function(p){return[p[0]*1000,p[1]]}),color:css('--acc'),area:1,nogap:1,name:'Total visits'}]);
  /* new visits */
  var nv=[];for(var i=1;i<Sx.length;i++){var d=Sx[i][1]-Sx[i-1][1];if(d>0&&Sx[i][0]*1000>=cut)nv.push([Sx[i][0]*1000,d])}
@@ -219,8 +220,6 @@ function render(){
  bars('c_new',bl,bv,{titles:bt});bars('c_hod',hod.map(function(_,h){return h12(h)}),hod,{top:3,titles:hod.map(function(_,h){return h12l(h)+' hour (all days)'})});
  line('c_pl',[{pts:S.map(function(r){return[r[0]*1000,pl(r),r[5],r[6]]}),color:css('--acc'),area:1,name:'Players',fmt:function(p){return p[1]+' ('+p[2]+' public · '+p[3]+' private)'}}],{ymin:0,ymax:4});
  line('c_hp',[{pts:S.map(function(r){return[r[0]*1000,r[4]]}),color:css('--acc2'),step:1,nogap:1,name:'Heat'},{pts:S.map(function(r){return[r[0]*1000,r[3]]}),color:css('--acc'),step:1,nogap:1,name:'Popularity'}],{ymin:0,ymax:4});
- if(priv&&!S.some(function(r){return pl(r)}))$('c_pl').innerHTML='<div class="s">Blank until published.</div>';
- if(priv&&!S.some(function(r){return r[3]||r[4]}))$('c_hp').innerHTML='<div class="s">Blank until published.</div>';
  /* heatmap */
  var mx=Math.max.apply(0,[].concat.apply([],hm).concat([1])),W=480,Lh=30,cw=(W-Lh-4)/24,ch=14,H=7*ch+22,out='',dn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
  for(i=0;i<7;i++){out+='<text x="'+(Lh-4)+'" y="'+(i*ch+11)+'" text-anchor="end">'+dn[i]+'</text>';for(j=0;j<24;j++){var v=hm[i][j];out+='<rect data-i="'+i+'" data-j="'+j+'" data-v="'+v+'" x="'+(Lh+j*cw)+'" y="'+(i*ch)+'" width="'+(cw-1)+'" height="'+(ch-1)+'" rx="2" fill="'+(v?css('--acc'):css('--line'))+'" opacity="'+(v?(.25+.75*v/mx):.4)+'"/>'}}
@@ -231,7 +230,7 @@ function render(){
   c.addEventListener('pointerdown',sh);c.addEventListener('pointermove',sh);
   c.addEventListener('pointerleave',function(e){if(!isTouch(e))hideTip()})});
  $('dt').textContent='Data table ('+S.length+' samples in range)';
- $('rows').innerHTML=S.slice(-300).reverse().map(function(r){return'<tr><td>'+fdt(r[0]*1000)+'</td><td>'+fmt(r[1])+'</td><td>'+[2,3,4,5,6].map(function(i){return priv&&!r[i]?'':r[i]}).join('</td><td>')+'</td></tr>'}).join('');
+ $('rows').innerHTML=S.slice(-300).reverse().map(function(r){return'<tr><td>'+fdt(r[0]*1000)+'</td><td>'+fmt(r[1])+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td></tr>'}).join('');
  $('foot').textContent='Collected every 5 minutes by this server from the VRChat API; history before this server started was added from an earlier log. All times are your local time. New visits are the change in total visits between consecutive samples, credited to the later one, so visits from a stretch with no samples appear in the first sample afterwards. The public copy of this page reloads its data from GitHub every minute (GitHub may delay it a few minutes).'}
 function buttons(){$('rng').innerHTML=Object.keys(RH).map(function(k){return'<button data-r="'+k+'" class="'+(k==RANGE?'on':'')+'">'+k+'</button>'}).join(' ');
  Array.prototype.forEach.call($('rng').children,function(b){b.onclick=function(){RANGE=b.dataset.r;try{localStorage.setItem('tr',RANGE)}catch(e){}buttons();render()}})}
