@@ -146,6 +146,9 @@ function hoverBars(sv,o){var pl=o.plot,n=o.bars.length;if(!n)return;
  sv.addEventListener('keydown',function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();
   show(Math.max(0,Math.min(n-1,cur<0?n-1:cur+(e.key==='ArrowRight'?1:-1))))});
  sv.addEventListener('blur',hide)}
+/* dashed vertical lines for release events that fall inside the chart's time span */
+function marksvg(marks,from,to,L,W,R,T,H,B){var out='';(marks||[]).forEach(function(k,i){if(k.t<from||k.t>to)return;var x=L+(k.t-from)/(to-from||1)*(W-L-R),right=x>W/2;
+ out+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(H-B)+'" stroke="'+k.c+'" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(x+(right?-4:4))+'" y="'+(T+9+i*11)+'" text-anchor="'+(right?'end':'start')+'" style="fill:'+k.c+';font-weight:700">'+k.n+'</text>'});return out}
 /* line chart: series=[{pts:[[t,y]],color,area,step,name,fmt}] */
 function line(el,series,o){o=o||{};var W=480,H=o.h||170,L=34,R=8,T=8,B=20,all=[],i,s;
  series.forEach(function(s){all=all.concat(s.pts)});
@@ -163,6 +166,7 @@ function line(el,series,o){o=o||{};var W=480,H=o.h||170,L=34,R=8,T=8,B=20,all=[]
    if(s.area&&g.length>1)out+='<path d="'+d+'L'+X(g[g.length-1][0])+','+Y(y0)+'L'+X(g[0][0])+','+Y(y0)+'Z" fill="'+s.color+'" opacity=".15"/>';
    if(g.length==1)out+='<circle cx="'+X(g[0][0])+'" cy="'+Y(g[0][1])+'" r="2.5" fill="'+s.color+'"/>';
    else out+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="1.6"/>'})});
+ out+=marksvg(o.marks,x0,x1,L,W,R,T,H,B);
  $(el).innerHTML=svg(W,H,out);
  hoverLine($(el).firstChild,{plot:{left:L,top:T,width:W-L-R,height:H-T-B},series:series,xOf:X,yOf:Y,x0:x0,x1:x1})}
 function bars(el,labels,vals,o){o=o||{};var W=480,H=150,L=28,R=6,T=14,B=18,n=vals.length,m=nice(Math.max.apply(0,vals.concat([1]))),bw=(W-L-R)/n,out='',i,hi=[];
@@ -170,6 +174,7 @@ function bars(el,labels,vals,o){o=o||{};var W=480,H=150,L=28,R=6,T=14,B=18,n=val
  for(i=0;i<=2;i++){var y=T+(1-i/2)*(H-T-B);out+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="'+css('--line')+'"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end">'+Math.round(m*i/2)+'</text>'}
  vals.forEach(function(v,i){var h=v/m*(H-T-B);out+='<rect x="'+(L+i*bw+1)+'" y="'+(H-B-h)+'" width="'+Math.max(1,bw-2)+'" height="'+h+'" fill="'+css('--acc')+'" opacity="'+(v?(sorted.indexOf(i)>=0?1:.6):0)+'"/>';
   if(sorted.indexOf(i)>=0)out+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-B-h-3)+'" text-anchor="middle" style="fill:'+css('--fg')+'">'+v+'</text>'});
+ out+=marksvg(o.marks,o.from,o.to,L,W,R,T,H,B);
  var step=Math.ceil(n/8);labels.forEach(function(l,i){if(i%step==0)out+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-4)+'" text-anchor="middle">'+l+'</text>'});
  $(el).innerHTML=svg(W,H,out);
  hoverBars($(el).firstChild,{plot:{top:T,height:H-T-B},unit:o.unit||'new visits',bars:vals.map(function(v,i){return{x:L+i*bw,w:bw,v:v,title:(o.titles&&o.titles[i])||labels[i]}})})}
@@ -208,7 +213,8 @@ function render(){
   +tile('Created',day(m.created)||'&mdash;')
   +tile('In Community Labs since',day(m.labs_date)||'&mdash;')
   +tile('Published',day(m.pub_date)||'&mdash;');
- line('c_visits',[{pts:T(1).map(function(p){return[p[0]*1000,p[1]]}),color:css('--acc'),area:1,nogap:1,name:'Total visits'}]);
+ var marks=[];[[m.labs_date,'Public (Community Labs)','--acc2'],[m.pub_date,'Out of Labs','--good']].forEach(function(e){var t=Date.parse(e[0]);if(!isNaN(t))marks.push({t:t,n:e[1],c:css(e[2])})});
+ line('c_visits',[{pts:T(1).map(function(p){return[p[0]*1000,p[1]]}),color:css('--acc'),area:1,nogap:1,name:'Total visits'}],{marks:marks});
  /* new visits */
  var nv=[];for(var i=1;i<Sx.length;i++){var d=Sx[i][1]-Sx[i-1][1];if(d>0&&Sx[i][0]*1000>=cut)nv.push([Sx[i][0]*1000,d])}
  var daily=RH[RANGE]>168*1,bkMs=daily?864e5:MS;$('bk').textContent=daily?'day':'hour';
@@ -217,9 +223,9 @@ function render(){
   bt.push(daily?t.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):t.toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric'}))}
  var hod=[],hm=[],r;for(i=0;i<24;i++)hod.push(0);for(i=0;i<7;i++){hm.push([]);for(var j=0;j<24;j++)hm[i].push(0)}
  nv.forEach(function(p){var k=Math.floor((p[0]-b0)/bkMs);if(k>=0&&k<nb)bv[k]+=p[1];var dt=new Date(p[0]);hod[dt.getHours()]+=p[1];hm[(dt.getDay()+6)%7][dt.getHours()]+=p[1]});
- bars('c_new',bl,bv,{titles:bt});bars('c_hod',hod.map(function(_,h){return h12(h)}),hod,{top:3,titles:hod.map(function(_,h){return h12l(h)+' hour (all days)'})});
- line('c_pl',[{pts:S.map(function(r){return[r[0]*1000,pl(r),r[5],r[6]]}),color:css('--acc'),area:1,name:'Players',fmt:function(p){return p[1]+' ('+p[2]+' public · '+p[3]+' private)'}}],{ymin:0,ymax:4});
- line('c_hp',[{pts:S.map(function(r){return[r[0]*1000,r[4]]}),color:css('--acc2'),step:1,nogap:1,name:'Heat'},{pts:S.map(function(r){return[r[0]*1000,r[3]]}),color:css('--acc'),step:1,nogap:1,name:'Popularity'}],{ymin:0,ymax:4});
+ bars('c_new',bl,bv,{titles:bt,marks:marks,from:b0,to:b0+nb*bkMs});bars('c_hod',hod.map(function(_,h){return h12(h)}),hod,{top:3,titles:hod.map(function(_,h){return h12l(h)+' hour (all days)'})});
+ line('c_pl',[{pts:S.map(function(r){return[r[0]*1000,pl(r),r[5],r[6]]}),color:css('--acc'),area:1,name:'Players',fmt:function(p){return p[1]+' ('+p[2]+' public · '+p[3]+' private)'}}],{ymin:0,ymax:4,marks:marks});
+ line('c_hp',[{pts:S.map(function(r){return[r[0]*1000,r[4]]}),color:css('--acc2'),step:1,nogap:1,name:'Heat'},{pts:S.map(function(r){return[r[0]*1000,r[3]]}),color:css('--acc'),step:1,nogap:1,name:'Popularity'}],{ymin:0,ymax:4,marks:marks});
  /* heatmap */
  var mx=Math.max.apply(0,[].concat.apply([],hm).concat([1])),W=480,Lh=30,cw=(W-Lh-4)/24,ch=14,H=7*ch+22,out='',dn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
  for(i=0;i<7;i++){out+='<text x="'+(Lh-4)+'" y="'+(i*ch+11)+'" text-anchor="end">'+dn[i]+'</text>';for(j=0;j<24;j++){var v=hm[i][j];out+='<rect data-i="'+i+'" data-j="'+j+'" data-v="'+v+'" x="'+(Lh+j*cw)+'" y="'+(i*ch)+'" width="'+(cw-1)+'" height="'+(ch-1)+'" rx="2" fill="'+(v?css('--acc'):css('--line'))+'" opacity="'+(v?(.25+.75*v/mx):.4)+'"/>'}}
