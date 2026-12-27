@@ -324,7 +324,7 @@ function render() {
   if (App.shelf && !shelfNow() && !tbrNow() && !(importedNow() && anyImported())) { App.shelf = ""; store.set("shelf", ""); } // that shelf is gone
   const sh = shelfNow();
   if (sh) { // a decoration-only shelf cannot be searched or filtered: it always shows as arranged
-    for (const id of ["find", "f-year", "f-rating", "f-series"]) $(id).value = "";
+    for (const id of ["find", "f-year", "f-rating", "f-series", "f-copy"]) $(id).value = "";
     $("filters").hidden = true;
   }
   $("find").hidden = $("filter").hidden = !!sh;
@@ -340,14 +340,15 @@ function render() {
   $("v-covers").setAttribute("aria-pressed", view === "covers");
   fillFilter($("f-year"), "Any year", [...new Set(lib.books.flatMap(b => (b.reads || []).filter(Boolean).map(r => r.slice(0, 4))))].sort().reverse());
   fillFilter($("f-series"), "Any series", seriesNames(lib.books));
-  const year = $("f-year").value, stars_ = $("f-rating").value, series = $("f-series").value;
-  const filtered = !!(year || stars_ || series);
+  const year = $("f-year").value, stars_ = $("f-rating").value, series = $("f-series").value, copy = $("f-copy").value;
+  const filtered = !!(year || stars_ || series || copy);
   $("filter").textContent = filtered ? "Filter •" : "Filter";
   App.narrowed = filtered || !!q;
   const books = lib.books.filter(b =>
     (!q || [b.title, b.author, b.series].join(" ").toLowerCase().includes(q)) &&
     (!year || (b.reads || []).some(r => r.startsWith(year))) &&
     (!stars_ || (stars_ === "0" ? !b.rating : (b.rating || 0) >= Number(stars_))) &&
+    (!copy || (copy === "digital") === (b.physical === false)) &&
     (!series || seriesKey(b.series) === seriesKey(series))).sort(sh ? () => 0 : importedNow() ? SORT.title : tbrNow() ? tbrSort() : SORT[$("sort").value] || SORT.recent);
   const total = lib.books.length === 1 ? "1 book" : lib.books.length + " books";
   $("count").textContent = App.narrowed ? books.length + " of " + total : total;
@@ -589,8 +590,8 @@ $("sort").onchange = () => {
 $("find").oninput = render;
 $("stats").onclick = openStats;
 $("filter").onclick = () => { $("filters").hidden = !$("filters").hidden; $("filter").setAttribute("aria-expanded", String(!$("filters").hidden)); };
-for (const id of ["f-year", "f-rating", "f-series"]) $(id).onchange = render;
-$("f-clear").onclick = () => { for (const id of ["f-year", "f-rating", "f-series"]) $(id).value = ""; render(); };
+for (const id of ["f-year", "f-rating", "f-series", "f-copy"]) $(id).onchange = render;
+$("f-clear").onclick = () => { for (const id of ["f-year", "f-rating", "f-series", "f-copy"]) $(id).value = ""; render(); };
 let lastWidth = innerWidth, timer;
 addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; render(); } }, 150); });
 
