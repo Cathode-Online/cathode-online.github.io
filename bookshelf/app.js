@@ -93,8 +93,8 @@ const lastDated = b => [...(b.reads || []), ...(b.starts || [])].filter(Boolean)
 const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
 /* [start, finish] for each time through the book */
 const readings = b => (b.reads || []).map((end, i) => [(b.starts || [])[i] || "", end]).filter(([s, e]) => s || e);
-/* unfinished: no finish date at all, or started again and not yet finished */
-const unfinished = b => !lastRead(b) || readings(b).some(([s, e]) => s && !e);
+/* unfinished (bookmarked): started but not finished yet; no start date means she is not reading it */
+const unfinished = b => readings(b).some(([s, e]) => s && !e);
 const bookmark = b => unfinished(b) && !b.tbr && !b.imported ? el("span.bookmark", { "aria-hidden": "true" }, el("i")) : null;
 function readingText([start, end]) {
   if (start && end) return prettyDate(start) + " – " + prettyDate(end);
